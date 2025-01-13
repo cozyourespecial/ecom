@@ -43,13 +43,15 @@ function App() {
                 <Form.Control
                   type="search"
                   placeholder="Search for personalised gifts..."
-                  className="me-2 bg-transparent text-white"
+                  className="me-2"
                   aria-label="Search"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   style={{
-                    border: '1px solid rgba(255,255,255,0.2)',
-                    '::placeholder': { color: 'rgba(255,255,255,0.5)' }
+                    backgroundColor: 'white',
+                    color: '#333',
+                    border: '1px solid rgba(255,255,255,0.3)',
+                    '::placeholder': { color: 'rgba(0,0,0,0.5)' }
                   }}
                 />
                 <Button variant="outline-light" type="submit">Search</Button>
