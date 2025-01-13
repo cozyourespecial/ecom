@@ -10,16 +10,16 @@ function App() {
   const categories = [
     'T-Shirts & Apparel',
     'Mugs & Drinkware',
-    'Phone Cases',
+    'Mobile Phone Cases',
     'Wall Art & Prints',
-    'Custom Jewelry',
+    'Customised Jewellery',
     'Photo Gifts',
-    'Home Decor',
+    'Home Décor',
     'Stationery',
-    'Keychains',
+    'Keyrings',
     'Canvas Prints',
     'Cushions & Pillows',
-    'Personalized Signs'
+    'Personalised Signs'
   ]
 
   const handleSearch = (e: React.FormEvent) => {
@@ -31,7 +31,7 @@ function App() {
     <div className="main-container">
       <Navbar expand="lg" className="navbar-transparent position-relative">
         <Container fluid>
-          <Navbar.Brand href="#home" className="me-4">CozYourEspecial.com</Navbar.Brand>
+          <Navbar.Brand href="#home" className="me-4">CozYoureSpecial.com</Navbar.Brand>
           <Navbar.Toggle aria-controls="basic-navbar-nav" />
           <Navbar.Collapse id="basic-navbar-nav">
             <Nav className="me-4">
@@ -42,7 +42,7 @@ function App() {
               <div className="d-flex w-100">
                 <Form.Control
                   type="search"
-                  placeholder="Search for personalized gifts..."
+                  placeholder="Search for personalised gifts..."
                   className="me-2 bg-transparent text-white"
                   aria-label="Search"
                   value={search}
@@ -84,19 +84,19 @@ function App() {
         <Row className="justify-content-center">
           <Col xs={12} md={8} lg={6}>
             <Card className="shadow-lg bg-dark text-white border-0">
-              <Card.Header className="bg-dark border-bottom border-secondary">Welcome to CozYourEspecial.com</Card.Header>
+              <Card.Header className="bg-dark border-bottom border-secondary">Welcome to CozYoureSpecial.com</Card.Header>
               <Card.Body>
                 <Card.Title className="mb-4">Make Your Gift Truly Special</Card.Title>
                 <Card.Text>
-                  Create unique, personalized gifts that show how much you care. 
-                  Because every person is especial, every gift should be too!
+                  Create unique, personalised gifts that show how much you care. 
+                  Because you're special, every gift should be too!
                 </Card.Text>
                 <Button 
                   variant="outline-light" 
                   onClick={() => setCount((count) => count + 1)}
                   className="px-4"
                 >
-                  Start Customizing
+                  Start Customising
                 </Button>
               </Card.Body>
             </Card>
