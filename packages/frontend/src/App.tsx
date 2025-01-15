@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Container, Navbar, Nav, Card, Button, Row, Col, Form } from 'react-bootstrap'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './index.css'
+import ProductPage from './ProductPage'
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 function App() {
   const [count, setCount] = useState(0)
@@ -28,84 +30,97 @@ function App() {
   }
 
   return (
-    <div className="main-container">
-      <Navbar expand="lg" className="navbar-transparent position-relative">
-        <Container fluid>
-          <Navbar.Brand href="#home" className="me-4">CozYoureSpecial.com</Navbar.Brand>
-          <Navbar.Toggle aria-controls="basic-navbar-nav" />
-          <Navbar.Collapse id="basic-navbar-nav">
-            <Nav className="me-4">
-              <Nav.Link href="#home">Home</Nav.Link>
-              <Nav.Link href="#about">About</Nav.Link>
-            </Nav>
-            <Form className="d-flex flex-grow-1" onSubmit={handleSearch}>
-              <div className="d-flex w-100">
-                <Form.Control
-                  type="search"
-                  placeholder="Search for personalised gifts..."
-                  className="me-2"
-                  aria-label="Search"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  style={{
-                    backgroundColor: 'white',
-                    color: '#333',
-                    border: '1px solid rgba(255,255,255,0.3)',
-                    '::placeholder': { color: 'rgba(0,0,0,0.5)' }
-                  }}
-                />
-                <Button variant="outline-light" type="submit">Search</Button>
-              </div>
-            </Form>
-          </Navbar.Collapse>
-        </Container>
-      </Navbar>
+    <>
+      <div className="main-container">
+        <Navbar expand="lg" className="navbar-transparent position-relative">
+          <Container fluid>
+            <Navbar.Brand href="#home" className="me-4">CozYoureSpecial.com</Navbar.Brand>
+            <Navbar.Toggle aria-controls="basic-navbar-nav" />
+            <Navbar.Collapse id="basic-navbar-nav">
+              <Nav className="me-4">
+                <Nav.Link href="#home">Home</Nav.Link>
+                <Nav.Link href="#about">About</Nav.Link>
+              </Nav>
+              <Form className="d-flex flex-grow-1" onSubmit={handleSearch}>
+                <div className="d-flex w-100">
+                  <Form.Control
+                    type="search"
+                    placeholder="Search for personalised gifts..."
+                    className="me-2"
+                    aria-label="Search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    style={{
+                      backgroundColor: 'white',
+                      color: '#333',
+                      border: '1px solid rgba(255,255,255,0.3)',
+                      '::placeholder': { color: 'rgba(0,0,0,0.5)' }
+                    }}
+                  />
+                  <Button variant="outline-light" type="submit">Search</Button>
+                </div>
+              </Form>
+            </Navbar.Collapse>
+          </Container>
+        </Navbar>
 
-      <Navbar expand="lg" className="navbar-transparent mb-4">
-        <Container fluid>
-          <Navbar.Toggle aria-controls="category-navbar" className="ms-auto d-lg-none text-white">
-            Gift Categories
-          </Navbar.Toggle>
-          <Navbar.Collapse id="category-navbar">
-            <Nav className="mx-auto">
-              {categories.map((category) => (
-                <Nav.Link 
-                  key={category} 
-                  href={`#${category.toLowerCase().replace(/\s+&\s+|\s+/g, '-')}`}
-                  className="px-3"
-                >
-                  {category}
-                </Nav.Link>
-              ))}
-            </Nav>
-          </Navbar.Collapse>
-        </Container>
-      </Navbar>
+        <Navbar expand="lg" className="navbar-transparent mb-4">
+          <Container fluid>
+            <Navbar.Toggle aria-controls="category-navbar" className="ms-auto d-lg-none text-white">
+              Gift Categories
+            </Navbar.Toggle>
+            <Navbar.Collapse id="category-navbar">
+              <Nav className="mx-auto">
+                {categories.map((category) => (
+                  <Nav.Link 
+                    key={category} 
+                    href={`#${category.toLowerCase().replace(/\s+&\s+|\s+/g, '-')}`}
+                    className="px-3"
+                  >
+                    {category}
+                  </Nav.Link>
+                ))}
+              </Nav>
+            </Navbar.Collapse>
+          </Container>
+        </Navbar>
 
-      <Container fluid className="content-container">
-        <Row className="justify-content-center">
-          <Col xs={12} md={8} lg={6}>
-            <Card className="shadow-lg bg-dark text-white border-0">
-              <Card.Header className="bg-dark border-bottom border-secondary">Welcome to CozYoureSpecial.com</Card.Header>
-              <Card.Body>
-                <Card.Title className="mb-4">Make Your Gift Truly Special</Card.Title>
-                <Card.Text>
-                  Create unique, personalised gifts that show how much you care. 
-                  Because you're special, every gift should be too!
-                </Card.Text>
-                <Button 
-                  variant="outline-light" 
-                  onClick={() => setCount((count) => count + 1)}
-                  className="px-4"
-                >
-                  Start Customising
-                </Button>
-              </Card.Body>
-            </Card>
-          </Col>
-        </Row>
-      </Container>
-    </div>
+        <Container fluid className="content-container">
+          <Routes>
+            <Route path="/" element={
+              <Row className="justify-content-center">
+                <Col xs={12} md={8} lg={6}>
+                  <Card className="shadow-lg bg-dark text-white border-0">
+                    <Card.Header className="bg-dark border-bottom border-secondary">Welcome to CozYoureSpecial.com</Card.Header>
+                    <Card.Body>
+                      <Card.Title className="mb-4">Make Your Gift Truly Special</Card.Title>
+                      <Card.Text>
+                        Create unique, personalised gifts that show how much you care. 
+                        Because you're special, every gift should be too!
+                      </Card.Text>
+                      <Button 
+                        variant="outline-light" 
+                        onClick={() => setCount((count) => count + 1)}
+                        className="px-4"
+                      >
+                        Start Customising
+                      </Button>
+                    </Card.Body>
+                  </Card>
+                </Col>
+              </Row>
+            } />
+            <Route path="/products" element={
+              <Row className="justify-content-center mt-5">
+                <Col xs={12}>
+                  <ProductPage />
+                </Col>
+              </Row>
+            } />
+          </Routes>
+        </Container>
+      </div>
+    </>
   )
 }
 
