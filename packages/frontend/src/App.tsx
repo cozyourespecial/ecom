@@ -3,6 +3,7 @@ import { Container, Navbar, Nav, Card, Button, Row, Col, Form } from 'react-boot
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './index.css'
 import ProductPage from './ProductPage'
+import ProductDetailsPage from './ProductDetailsPage';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 function App() {
@@ -117,6 +118,7 @@ function App() {
                 </Col>
               </Row>
             } />
+            <Route path="/products/:productId" element={<ProductDetailsPage />} />
           </Routes>
         </Container>
       </div>
