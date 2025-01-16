@@ -44,6 +44,7 @@ const ProductDetailsPage: React.FC = () => {
                     placeholder="Enter your message here"
                 />
             </div>
+            <button className="buy-button">Buy Now</button>
         </div>
     );
 };
