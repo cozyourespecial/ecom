@@ -1,5 +1,6 @@
 import * as cdk from 'aws-cdk-lib';
 import * as lambda from 'aws-cdk-lib/aws-lambda';
+import * as lambdanodejs from 'aws-cdk-lib/aws-lambda-nodejs';
 import * as apigateway from 'aws-cdk-lib/aws-apigateway';
 import { Construct } from 'constructs';
 // import * as sqs from 'aws-cdk-lib/aws-sqs';
@@ -11,12 +12,18 @@ export class TestProjectStack extends cdk.Stack {
     // The code that defines your stack goes here
 
     // Define the Lambda function
-    const addToBagFunction = new lambda.Function(this, 'AddToBagFunction', {
-      runtime: lambda.Runtime.NODEJS_18_X,
-      handler: 'addToBag.handler',
-      code: lambda.Code.fromAsset('packages/backend/src'),
-      environment: {
-        // Add any necessary environment variables here
+    const addToBagFunction = new lambdanodejs.NodejsFunction(this, 'AddToBagFunction', {
+      entry: 'packages/backend/src/addToBag/index.ts',
+      bundling: {
+        externalModules: ['aws-sdk'],
+      },
+    });
+
+    // Define the Get Bag Lambda function
+    const getBagFunction = new lambdanodejs.NodejsFunction(this, 'GetBagFunction', {
+      entry: 'packages/backend/src/getBag/index.ts',
+      bundling: {
+        externalModules: ['aws-sdk'],
       },
     });
 
@@ -29,9 +36,18 @@ export class TestProjectStack extends cdk.Stack {
     // Integrate the Lambda function with the API Gateway
     const addToBagIntegration = new apigateway.LambdaIntegration(addToBagFunction);
 
+    // Integrate the Get Bag Lambda function with the API Gateway
+    const getBagIntegration = new apigateway.LambdaIntegration(getBagFunction);
+
     // Create a resource and method for the API
     const addToBagResource = api.root.addResource('addToBag');
-    addToBagResource.addMethod('POST', addToBagIntegration);
+    addToBagResource.addMethod('POST', addToBagIntegration, {
+      authorizationType: apigateway.AuthorizationType.NONE,
+    });
+
+    // Create a resource and method for the Get Bag API
+    const getBagResource = api.root.addResource('getBag');
+    getBagResource.addMethod('GET', getBagIntegration);
 
     // Output the API Gateway URL
     new cdk.CfnOutput(this, 'ApiUrl', {
