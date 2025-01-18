@@ -26,25 +26,64 @@ const ProductDetailsPage: React.FC = () => {
     }
 
     return (
-        <div className="product-details">
-            <h1>{product.name}</h1>
-            <div className="image-container">
-                <img src={product.image} alt={product.name} />
-                <div className="overlay-text">{personalMessage}</div>
+        <div className="product-details" style={{ margin: '20px' }}>
+            <div className="product-container">
+                <div className="image-container">
+                    <img className="product-image" src={product.image} alt={product.name} />
+                    <div className="overlay-text">{personalMessage}</div>
+                </div>
+                <div className="card-container">
+                    <div className="product-card">
+                        <h1>{product.name}</h1>
+                        <p>{product.description}</p>
+                        <p>{product.price}</p>
+                    </div>
+                    <div className="form-card">
+                        <div className="personal-message">
+                            <label htmlFor="personalMessage">Personalized Message:</label>
+                            <input
+                                type="text"
+                                id="personalMessage"
+                                value={personalMessage}
+                                onChange={handleInputChange}
+                                placeholder="Enter your message here"
+                            />
+                        </div>
+                        <button className="buy-button">Buy Now</button>
+                    </div>
+                </div>
             </div>
-            <p>{product.description}</p>
-            <p>{product.price}</p>
-            <div className="personal-message">
-                <label htmlFor="personalMessage">Personalized Message:</label>
-                <input
-                    type="text"
-                    id="personalMessage"
-                    value={personalMessage}
-                    onChange={handleInputChange}
-                    placeholder="Enter your message here"
-                />
-            </div>
-            <button className="buy-button">Buy Now</button>
+            <style jsx>{`
+                .product-container {
+                    display: flex;
+                    flex-direction: row;
+                    align-items: flex-start;
+                    margin-left: 0;
+                }
+                .product-card {
+                    margin-left: 0;
+                    padding: 10px;
+                    border: 1px solid #ccc;
+                    border-radius: 8px;
+                    background-color: #f9f9f9;
+                }
+                .form-card {
+                    margin-left: 0;
+                    padding: 10px;
+                    border: 1px solid #ccc;
+                    border-radius: 8px;
+                    background-color: #f9f9f9;
+                }
+                .card-container {
+                    display: flex;
+                    flex-direction: column;
+                    margin-left: 20px;
+                }
+                .product-image {
+                    width: 300px;
+                    height: auto;
+                }
+            `}</style>
         </div>
     );
 };
