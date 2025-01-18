@@ -4,6 +4,7 @@ import 'bootstrap/dist/css/bootstrap.min.css'
 import './index.css'
 import ProductPage from './ProductPage'
 import ProductDetailsPage from './ProductDetailsPage';
+import BagPage from './BagPage';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 
 function App() {
@@ -119,6 +120,7 @@ function App() {
               </Row>
             } />
             <Route path="/products/:productId" element={<ProductDetailsPage />} />
+            <Route path="/bag" element={<BagPage />} />
           </Routes>
         </Container>
       </div>
