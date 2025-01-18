@@ -1,8 +1,9 @@
 import * as cdk from 'aws-cdk-lib';
-import * as lambda from 'aws-cdk-lib/aws-lambda';
 import * as lambdanodejs from 'aws-cdk-lib/aws-lambda-nodejs';
 import * as apigateway from 'aws-cdk-lib/aws-apigateway';
 import { Construct } from 'constructs';
+import { Table, AttributeType } from 'aws-cdk-lib/aws-dynamodb';
+
 // import * as sqs from 'aws-cdk-lib/aws-sqs';
 
 export class TestProjectStack extends cdk.Stack {
@@ -10,6 +11,19 @@ export class TestProjectStack extends cdk.Stack {
     super(scope, id, props);
 
     // The code that defines your stack goes here
+    // Create a DynamoDB table for the bag
+    const bagTable = new Table(this, 'BagTable', {
+      tableName: 'bag',
+      partitionKey: {
+        name: 'bigId',
+        type: AttributeType.STRING
+      },
+      sortKey: {
+        name: 'lineId',
+        type: AttributeType.STRING
+      },
+      billingMode: cdk.aws_dynamodb.BillingMode.PAY_PER_REQUEST,
+    });
 
     // Define the Lambda function
     const addToBagFunction = new lambdanodejs.NodejsFunction(this, 'AddToBagFunction', {
