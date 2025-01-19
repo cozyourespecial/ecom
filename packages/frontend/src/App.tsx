@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Container, Navbar, Nav, Card, Button, Row, Col, Form } from 'react-bootstrap'
 import 'bootstrap/dist/css/bootstrap.min.css'
+import '@fortawesome/fontawesome-free/css/all.min.css';
 import './index.css'
 import ProductPage from './ProductPage'
 import ProductDetailsPage from './ProductDetailsPage';
@@ -39,7 +40,7 @@ function App() {
             <Navbar.Brand href="#home" className="me-4">CozYoureSpecial.com</Navbar.Brand>
             <Navbar.Toggle aria-controls="basic-navbar-nav" />
             <Navbar.Collapse id="basic-navbar-nav">
-              <Nav className="me-4">
+              <Nav className="me-auto">
                 <Nav.Link href="#home">Home</Nav.Link>
                 <Nav.Link href="#about">About</Nav.Link>
               </Nav>
@@ -62,6 +63,11 @@ function App() {
                   <Button variant="outline-light" type="submit">Search</Button>
                 </div>
               </Form>
+              <Nav className="ms-3">
+                <Nav.Link href="/bag">
+                  <i className="fa-solid fa-bag-shopping"></i>
+                </Nav.Link>
+              </Nav>
             </Navbar.Collapse>
           </Container>
         </Navbar>
