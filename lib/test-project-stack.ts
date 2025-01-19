@@ -15,11 +15,7 @@ export class TestProjectStack extends cdk.Stack {
     const bagTable = new Table(this, 'BagTable', {
       tableName: 'bag',
       partitionKey: {
-        name: 'bigId',
-        type: AttributeType.STRING
-      },
-      sortKey: {
-        name: 'lineId',
+        name: 'bagId',
         type: AttributeType.STRING
       },
       billingMode: cdk.aws_dynamodb.BillingMode.PAY_PER_REQUEST,

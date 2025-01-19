@@ -32,6 +32,11 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         if (!id || !name || !price || !quantity) {
             return {
                 statusCode: 400,
+                headers: {
+                    'Access-Control-Allow-Origin': '*', // Allow from all origins
+                    'Access-Control-Allow-Headers': 'Content-Type',
+                    'Access-Control-Allow-Methods': 'OPTIONS,POST,GET'
+                },
                 body: JSON.stringify({ message: 'Missing product information' }),
             };
         }
@@ -48,7 +53,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         // Simulate retrieving the bag
         const getBagParams = {
             TableName: 'bag',
-            Key: { id: bagId },
+            Key: { bagId: bagId },
         };
 
         data = (await docClient.send(new GetCommand(getBagParams))).Item as Bag;
@@ -79,12 +84,26 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
 
         return {
             statusCode: 200,
-            body: JSON.stringify({ message: 'Product added to bag successfully', product }),
+            headers: {
+                'Access-Control-Allow-Origin': '*', // Allow from all origins
+                'Access-Control-Allow-Headers': 'Content-Type',
+                'Access-Control-Allow-Methods': 'OPTIONS,POST,GET'
+            },
+            body: JSON.stringify({
+                message: 'Product added to bag successfully',
+                bagId: bagId,
+                product: product
+            })
         };
     } catch (error) {
         console.error('Error adding product to bag:', error);
         return {
             statusCode: 500,
+            headers: {
+                'Access-Control-Allow-Origin': '*', // Allow from all origins
+                'Access-Control-Allow-Headers': 'Content-Type',
+                'Access-Control-Allow-Methods': 'OPTIONS,POST,GET'
+            },
             body: JSON.stringify({ message: 'Internal server error' }),
         };
     }
