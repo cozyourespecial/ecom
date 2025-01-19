@@ -1,4 +1,17 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
+import * as uuid from 'uuid';
+import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
+import { DynamoDBDocumentClient, PutCommand, GetCommand } from '@aws-sdk/lib-dynamodb';
+
+interface Bag {
+    bagId: string;
+    lines: ProductLines[];
+}
+
+interface ProductLines {
+    lineId: string;
+    product: Product;
+}
 
 interface Product {
     id: string;
@@ -9,8 +22,12 @@ interface Product {
 
 export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
     try {
+
+        const client = new DynamoDBClient({});
+        const docClient = DynamoDBDocumentClient.from(client);
+
         const body = JSON.parse(event.body || '{}');
-        const { id, name, price, quantity } = body;
+        let { bagId, id, name, price, quantity } = body;
 
         if (!id || !name || !price || !quantity) {
             return {
@@ -19,9 +36,46 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             };
         }
 
+        let data: Bag = {
+            bagId,
+            lines: []
+        }
+
+        if (!bagId) {
+            bagId = uuid.v4();
+            console.log('Generated new bagId:', bagId);
+        }
+        // Simulate retrieving the bag
+        const getBagParams = {
+            TableName: 'bag',
+            Key: { id: bagId },
+        };
+
+        data = (await docClient.send(new GetCommand(getBagParams))).Item as Bag;
+
+        if (!data) {
+            data = {
+                bagId,
+                lines: []
+            }
+        }
+
         // Simulate adding the product to the bag (e.g., database operation)
         const product: Product = { id, name, price, quantity };
         console.log('Product added to bag:', product);
+
+        const existingLine = data.lines.find(line => line.product.id === id);
+        if (!existingLine) {
+            data.lines.push({ lineId: uuid.v4(), product });
+        } else {
+            existingLine.product.quantity += quantity;
+        }
+
+        const params = {
+            TableName: 'bag',
+            Item: data,
+        };
+        await docClient.send(new PutCommand(params));
 
         return {
             statusCode: 200,

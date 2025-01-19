@@ -41,6 +41,10 @@ export class TestProjectStack extends cdk.Stack {
       },
     });
 
+    // Grant permissions to the Lambda functions
+    bagTable.grantReadWriteData(addToBagFunction);
+    bagTable.grantReadWriteData(getBagFunction);
+
     // Create an API Gateway REST API
     const api = new apigateway.RestApi(this, 'AddToBagApi', {
       restApiName: 'AddToBag Service',
@@ -62,6 +66,17 @@ export class TestProjectStack extends cdk.Stack {
     // Create a resource and method for the Get Bag API
     const getBagResource = api.root.addResource('getBag');
     getBagResource.addMethod('GET', getBagIntegration);
+
+    // Add CORS options
+    addToBagResource.addCorsPreflight({
+      allowOrigins: ['http://localhost:5173', 'http://127.0.0.1:5173'],
+      allowMethods: ['OPTIONS', 'POST'], // Allow OPTIONS and POST methods
+    });
+
+    getBagResource.addCorsPreflight({
+      allowOrigins: ['http://localhost:5173', 'http://127.0.0.1:5173'],
+      allowMethods: ['OPTIONS', 'GET'], // Allow OPTIONS and GET methods
+    });
 
     // Output the API Gateway URL
     new cdk.CfnOutput(this, 'ApiUrl', {

@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
+import axios from 'axios';
+import config from './config.json';
 
 const ProductDetailsPage: React.FC = () => {
     const { productId } = useParams<{ productId: string }>();
@@ -7,6 +9,20 @@ const ProductDetailsPage: React.FC = () => {
 
     const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setPersonalMessage(event.target.value);
+    };
+
+    const handleAddToBag = async () => {
+        try {
+            const response = await axios.post(`${config.apiGatewayUrl}/addToBag`, {
+                id: productId,
+                name: product.name,
+                price: parseFloat(product.price.replace('$', '')),
+                quantity: 1 // Assuming a default quantity of 1 for simplicity
+            });
+            console.log('Product added to bag:', response.data);
+        } catch (error) {
+            console.error('Error adding product to bag:', error);
+        }
     };
 
     // Sample data for demonstration
@@ -49,11 +65,11 @@ const ProductDetailsPage: React.FC = () => {
                                 placeholder="Enter your message here"
                             />
                         </div>
-                        <button className="buy-button">Buy Now</button>
+                        <button onClick={handleAddToBag}>Add to Bag</button>
                     </div>
                 </div>
             </div>
-            <style jsx>{`
+            <style>{`
                 .product-container {
                     display: flex;
                     flex-direction: row;
