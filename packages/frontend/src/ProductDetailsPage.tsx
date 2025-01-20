@@ -8,12 +8,14 @@ const ProductDetailsPage: React.FC = () => {
     const { productId } = useParams<{ productId: string }>();
     const [personalMessage, setPersonalMessage] = useState('');
     const { bagId, setBagId } = useShoppingBag();
+    const [loading, setLoading] = useState(false);
 
     const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setPersonalMessage(event.target.value);
     };
 
     const handleAddToBag = async () => {
+        setLoading(true);
         try {
             const response = await axios.post(`${config.apiGatewayUrl}/addToBag`, {
                 id: productId,
@@ -26,6 +28,8 @@ const ProductDetailsPage: React.FC = () => {
             setBagId(response.data.bagId); // Store bagId in context
         } catch (error) {
             console.error('Error adding product to bag:', error);
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -69,7 +73,9 @@ const ProductDetailsPage: React.FC = () => {
                                 placeholder="Enter your message here"
                             />
                         </div>
-                        <button onClick={handleAddToBag}>Add to Bag</button>
+                        <button onClick={handleAddToBag} disabled={loading}>
+                            {loading ? <i className="fas fa-spinner fa-spin"></i> : 'Add to Bag'}
+                        </button>
                     </div>
                 </div>
             </div>
