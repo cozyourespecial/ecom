@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useShoppingBag } from './ShoppingBagContext';
 import config from './config.json';
+import { Card } from 'react-bootstrap';
 
 interface Product {
     id: string;
@@ -13,7 +14,7 @@ interface Product {
 
 const BagPage: React.FC = () => {
     const { bagId } = useShoppingBag();
-    const [bagItems, setBagItems] = useState<Product[]>([]);
+    const [bagLines, setBagLines] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -23,7 +24,7 @@ const BagPage: React.FC = () => {
                 const response = await axios.get(`${config.apiGatewayUrl}/getBag`, {
                     params: { bagId }
                 });
-                setBagItems(response.data.bag.items || []);
+                setBagLines(response.data.bag.lines || []);
             } catch (error) {
                 console.error('Error fetching bag:', error);
             } finally {
@@ -34,7 +35,16 @@ const BagPage: React.FC = () => {
     }, [bagId]);
 
     const calculateTotal = () => {
-        return bagItems.reduce((total, item) => total + item.price * item.quantity, 0).toFixed(2);
+        return bagLines.reduce((total, line) => total + line.product.price * line.product.quantity, 0).toFixed(2);
+    };
+
+    const getProductImage = (productId: string) => {
+        const imageMap: { [key: string]: string } = {
+            'mug1': '/images/mug1.jpg',
+            'mug2': '/images/mug2.jpg',
+            // Add more mappings as needed
+        };
+        return imageMap[productId] || '/images/default.jpg';
     };
 
     if (loading) {
@@ -43,20 +53,30 @@ const BagPage: React.FC = () => {
 
     return (
         <div className="bag-page" style={{ margin: '20px' }}>
-            <h1>Your Bag</h1>
-            <div className="bag-items">
-                {bagItems.map(item => (
-                    <div key={item.id} className="bag-item" style={{ display: 'flex', marginBottom: '10px' }}>
-                        <img src={item.image} alt={item.name} style={{ width: '50px', height: 'auto', marginRight: '10px' }} />
-                        <div>
-                            <h2>{item.name}</h2>
-                            <p>Price: ${item.price.toFixed(2)}</p>
-                            <p>Quantity: {item.quantity}</p>
-                        </div>
+            <h1 style={{ color: 'white', display: 'flex', alignItems: 'center' }}>
+                <i className="fa-solid fa-bag-shopping" style={{ marginRight: '10px' }}></i> Your Bag
+            </h1>
+            <Card className="mb-3">
+                <Card.Body>
+                    <div className="bag-items">
+                        {bagLines.map(line => (
+                            <div key={line.lineId} className="bag-item" style={{ display: 'flex', marginBottom: '10px' }}>
+                                <img src={getProductImage(line.product.id)} alt={line.product.name} style={{ width: '50px', height: 'auto', marginRight: '10px' }} />
+                                <div>
+                                    <h2>{line.product.name}</h2>
+                                    <p>Price: ${line.product.price.toFixed(2)}</p>
+                                    <p>Quantity: {line.product.quantity}</p>
+                                </div>
+                            </div>
+                        ))}
                     </div>
-                ))}
-            </div>
-            <h2>Total: ${calculateTotal()}</h2>
+                </Card.Body>
+            </Card>
+            <Card className="mb-3" style={{ textAlign: 'right' }}>
+                <Card.Body>
+                    <h2>Total: ${calculateTotal()}</h2>
+                </Card.Body>
+            </Card>
         </div>
     );
 };
