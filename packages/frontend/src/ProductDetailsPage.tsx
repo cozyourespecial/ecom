@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import config from './config.json';
+import { useShoppingBag } from './ShoppingBagContext';
 
 const ProductDetailsPage: React.FC = () => {
     const { productId } = useParams<{ productId: string }>();
     const [personalMessage, setPersonalMessage] = useState('');
+    const { bagId, setBagId } = useShoppingBag();
 
     const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         setPersonalMessage(event.target.value);
@@ -17,9 +19,11 @@ const ProductDetailsPage: React.FC = () => {
                 id: productId,
                 name: product.name,
                 price: parseFloat(product.price.replace('$', '')),
-                quantity: 1 // Assuming a default quantity of 1 for simplicity
+                quantity: 1, // Assuming a default quantity of 1 for simplicity
+                bagId: bagId // Include bagId in the request
             });
             console.log('Product added to bag:', response.data);
+            setBagId(response.data.bagId); // Store bagId in context
         } catch (error) {
             console.error('Error adding product to bag:', error);
         }

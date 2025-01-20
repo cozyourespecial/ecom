@@ -9,6 +9,8 @@ interface ShoppingBagItem {
 
 interface ShoppingBagContextType {
   items: ShoppingBagItem[];
+  bagId: string | null;
+  setBagId: (id: string) => void;
   addItem: (item: ShoppingBagItem) => void;
   removeItem: (id: string) => void;
 }
@@ -17,6 +19,7 @@ const ShoppingBagContext = createContext<ShoppingBagContextType | undefined>(und
 
 export const ShoppingBagProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [items, setItems] = useState<ShoppingBagItem[]>([]);
+  const [bagId, setBagId] = useState<string | null>(null);
 
   const addItem = (item: ShoppingBagItem) => {
     setItems((prevItems) => [...prevItems, item]);
@@ -27,7 +30,7 @@ export const ShoppingBagProvider: React.FC<{ children: ReactNode }> = ({ childre
   };
 
   return (
-    <ShoppingBagContext.Provider value={{ items, addItem, removeItem }}>
+    <ShoppingBagContext.Provider value={{ items, bagId, setBagId, addItem, removeItem }}>
       {children}
     </ShoppingBagContext.Provider>
   );
