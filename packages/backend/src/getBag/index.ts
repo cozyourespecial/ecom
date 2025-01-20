@@ -18,6 +18,10 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         if (!bagId) {
             return {
                 statusCode: 400,
+                headers: {
+                    'Access-Control-Allow-Origin': '*',
+                    'Access-Control-Allow-Headers': 'Content-Type',
+                },
                 body: JSON.stringify({ message: 'Missing bagId' }),
             };
         }
@@ -32,18 +36,30 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         if (!data.Item) {
             return {
                 statusCode: 404,
+                headers: {
+                    'Access-Control-Allow-Origin': '*',
+                    'Access-Control-Allow-Headers': 'Content-Type',
+                },
                 body: JSON.stringify({ message: 'Bag not found' }),
             };
         }
 
         return {
             statusCode: 200,
+            headers: {
+                'Access-Control-Allow-Origin': '*',
+                'Access-Control-Allow-Headers': 'Content-Type',
+            },
             body: JSON.stringify({ bag: data.Item }),
         };
     } catch (error) {
         console.error('Error retrieving bag:', error);
         return {
             statusCode: 500,
+            headers: {
+                'Access-Control-Allow-Origin': '*',
+                'Access-Control-Allow-Headers': 'Content-Type',
+            },
             body: JSON.stringify({ message: 'Internal server error' }),
         };
     }

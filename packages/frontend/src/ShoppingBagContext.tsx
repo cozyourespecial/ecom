@@ -19,7 +19,16 @@ const ShoppingBagContext = createContext<ShoppingBagContextType | undefined>(und
 
 export const ShoppingBagProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [items, setItems] = useState<ShoppingBagItem[]>([]);
-  const [bagId, setBagId] = useState<string | null>(null);
+  const [bagId, setBagIdState] = useState<string | null>(() => {
+    // Initialize bagId from local storage
+    return localStorage.getItem('bagId');
+  });
+
+  const setBagId = (id: string) => {
+    console.error('Set bagId:', id);
+    setBagIdState(id);
+    localStorage.setItem('bagId', id); // Persist bagId to local storage
+  };
 
   const addItem = (item: ShoppingBagItem) => {
     setItems((prevItems) => [...prevItems, item]);
