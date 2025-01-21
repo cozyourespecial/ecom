@@ -3,6 +3,7 @@ import { Container, Row, Col, Card, Button, Form } from 'react-bootstrap';
 import { useShoppingBag } from './ShoppingBagContext';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements } from '@stripe/react-stripe-js';
+import config from './config.json';
 
 const stripePromise = loadStripe('your-publishable-key-here');
 
@@ -15,7 +16,7 @@ const CheckoutPage: React.FC = () => {
 
     const handleCheckout = async () => {
         try {
-            const response = await fetch('/create-checkout-session', {
+            const response = await fetch(`${config.apiGatewayUrl}/create-checkout-session`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
