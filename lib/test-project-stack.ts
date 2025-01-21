@@ -80,6 +80,26 @@ export class TestProjectStack extends cdk.Stack {
       description: 'The URL of the AddToBag API',
     });
 
+    // Create the Lambda function for createCheckoutSession
+    const createCheckoutSessionLambda = new lambdanodejs.NodejsFunction(this, 'CreateCheckoutSessionFunction', {
+      entry: 'packages/backend/src/createCheckoutSession/index.ts', // path to the Lambda function code
+      handler: 'handler',
+      runtime: cdk.aws_lambda.Runtime.NODEJS_18_X,
+      environment: {
+        STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY || '', // Ensure you set this environment variable
+      },
+    });
+
+    // Create an API Gateway to expose the Lambda function
+    const checkoutApi = new apigateway.RestApi(this, 'CheckoutAPI', {
+      restApiName: 'Checkout Service',
+      description: 'This service serves checkout sessions.',
+    });
+
+    const checkoutIntegration = new apigateway.LambdaIntegration(createCheckoutSessionLambda);
+
+    checkoutApi.root.addResource('create-checkout-session').addMethod('POST', checkoutIntegration);
+
     // example resource
     // const queue = new sqs.Queue(this, 'TestProjectQueue', {
     //   visibilityTimeout: cdk.Duration.seconds(300)
