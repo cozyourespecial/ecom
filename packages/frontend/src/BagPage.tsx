@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useShoppingBag } from './ShoppingBagContext';
 import config from './config.json';
-import { Card } from 'react-bootstrap';
+import { Card, Button } from 'react-bootstrap';
+import { useNavigate } from 'react-router-dom';
 
 interface Product {
     id: string;
@@ -16,6 +17,11 @@ const BagPage: React.FC = () => {
     const { bagId } = useShoppingBag();
     const [bagLines, setBagLines] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
+    const navigate = useNavigate();
+
+    const handleCheckout = () => {
+        navigate('/checkout');
+    };
 
     useEffect(() => {
         const fetchBagItems = async () => {
@@ -75,6 +81,7 @@ const BagPage: React.FC = () => {
             <Card className="mb-3" style={{ textAlign: 'right' }}>
                 <Card.Body>
                     <h2>Total: ${calculateTotal()}</h2>
+                    <Button variant="primary" onClick={handleCheckout}>Proceed to Checkout</Button>
                 </Card.Body>
             </Card>
         </div>
