@@ -11,6 +11,7 @@ interface ShoppingBagContextType {
   items: ShoppingBagItem[];
   bagId: string | null;
   setBagId: (id: string) => void;
+  setItems: (items: ShoppingBagItem[]) => void;
   addItem: (item: ShoppingBagItem) => void;
   removeItem: (id: string) => void;
 }
@@ -18,7 +19,12 @@ interface ShoppingBagContextType {
 const ShoppingBagContext = createContext<ShoppingBagContextType | undefined>(undefined);
 
 export const ShoppingBagProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [items, setItems] = useState<ShoppingBagItem[]>([]);
+  const [items, setItemsState] = useState<ShoppingBagItem[]>(() => {
+    // Initialize items from local storage
+    const storedItems = localStorage.getItem('shoppingBagItems');
+    return storedItems ? JSON.parse(storedItems) : [];
+  });
+
   const [bagId, setBagIdState] = useState<string | null>(() => {
     // Initialize bagId from local storage
     return localStorage.getItem('bagId');
@@ -30,16 +36,21 @@ export const ShoppingBagProvider: React.FC<{ children: ReactNode }> = ({ childre
     localStorage.setItem('bagId', id); // Persist bagId to local storage
   };
 
+  const setItems = (newItems: ShoppingBagItem[]) => {
+    setItemsState(newItems);
+    localStorage.setItem('shoppingBagItems', JSON.stringify(newItems)); // Persist items to local storage
+  };
+
   const addItem = (item: ShoppingBagItem) => {
-    setItems((prevItems) => [...prevItems, item]);
+    setItemsState((prevItems) => [...prevItems, item]);
   };
 
   const removeItem = (id: string) => {
-    setItems((prevItems) => prevItems.filter(item => item.id !== id));
+    setItemsState((prevItems) => prevItems.filter(item => item.id !== id));
   };
 
   return (
-    <ShoppingBagContext.Provider value={{ items, bagId, setBagId, addItem, removeItem }}>
+    <ShoppingBagContext.Provider value={{ items, bagId, setBagId, setItems, addItem, removeItem }}>
       {children}
     </ShoppingBagContext.Provider>
   );

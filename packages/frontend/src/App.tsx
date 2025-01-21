@@ -1,16 +1,20 @@
 import { useState } from 'react'
-import { Container, Navbar, Nav, Card, Button, Row, Col, Form } from 'react-bootstrap'
+import { Container, Navbar, Nav, Card, Button, Row, Col, Form, Badge } from 'react-bootstrap'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import './index.css'
 import ProductPage from './ProductPage'
 import ProductDetailsPage from './ProductDetailsPage';
 import BagPage from './BagPage';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { useShoppingBag } from './ShoppingBagContext';
 
 function App() {
   const [count, setCount] = useState(0)
   const [search, setSearch] = useState('')
+  const { items } = useShoppingBag();
+
+  const totalQuantity = items.reduce((total, item) => total + item.quantity, 0);
 
   const categories = [
     'T-Shirts & Apparel',
@@ -64,8 +68,13 @@ function App() {
                 </div>
               </Form>
               <Nav className="ms-3">
-                <Nav.Link href="/bag">
+                <Nav.Link href="#/bag" style={{ position: 'relative' }}>
                   <i className="fa-solid fa-bag-shopping"></i>
+                  {totalQuantity > 0 && (
+                    <Badge bg="danger" pill style={{ position: 'absolute', top: 0, right: 0 }}>
+                      {totalQuantity}
+                    </Badge>
+                  )}
                 </Nav.Link>
               </Nav>
             </Navbar.Collapse>
@@ -94,40 +103,50 @@ function App() {
         </Navbar>
 
         <Container fluid className="content-container">
-          <Routes>
-            <Route path="/" element={
-              <Row className="justify-content-center">
-                <Col xs={12} md={8} lg={6}>
-                  <Card className="shadow-lg bg-dark text-white border-0">
-                    <Card.Header className="bg-dark border-bottom border-secondary">Welcome to CozYoureSpecial.com</Card.Header>
-                    <Card.Body>
-                      <Card.Title className="mb-4">Make Your Gift Truly Special</Card.Title>
-                      <Card.Text>
-                        Create unique, personalised gifts that show how much you care. 
-                        Because you're special, every gift should be too!
-                      </Card.Text>
-                      <Button 
-                        variant="outline-light" 
-                        onClick={() => setCount((count) => count + 1)}
-                        className="px-4"
-                      >
-                        Start Customising
-                      </Button>
-                    </Card.Body>
-                  </Card>
-                </Col>
-              </Row>
-            } />
-            <Route path="/products" element={
-              <Row className="justify-content-center mt-5">
-                <Col xs={12}>
-                  <ProductPage />
-                </Col>
-              </Row>
-            } />
-            <Route path="/products/:productId" element={<ProductDetailsPage />} />
-            <Route path="/bag" element={<BagPage />} />
-          </Routes>
+          <Router>
+            <Routes>
+              <Route path="/" element={
+                <Row className="justify-content-center">
+                  <Col xs={12} md={8} lg={6}>
+                    <Card className="shadow-lg bg-dark text-white border-0">
+                      <Card.Header className="bg-dark border-bottom border-secondary">Welcome to CozYoureSpecial.com</Card.Header>
+                      <Card.Body>
+                        <Card.Title className="mb-4">Make Your Gift Truly Special</Card.Title>
+                        <Card.Text>
+                          Create unique, personalised gifts that show how much you care. 
+                          Because you're special, every gift should be too!
+                        </Card.Text>
+                        <Button 
+                          variant="outline-light" 
+                          onClick={() => setCount((count) => count + 1)}
+                          className="px-4"
+                        >
+                          Start Customising
+                        </Button>
+                      </Card.Body>
+                    </Card>
+                  </Col>
+                </Row>
+              } />
+              <Route path="/home" element={<Navigate to="/" />} />
+              <Route path="/products" element={
+                <Row className="justify-content-center mt-5">
+                  <Col xs={12}>
+                    <ProductPage />
+                  </Col>
+                </Row>
+              } />
+              <Route path="/mugs-drinkware" element={
+                <Row className="justify-content-center mt-5">
+                  <Col xs={12}>
+                    <ProductPage />
+                  </Col>
+                </Row>
+              } />
+              <Route path="/products/:productId" element={<ProductDetailsPage />} />
+              <Route path="/bag" element={<BagPage />} />
+            </Routes>
+          </Router>
         </Container>
       </div>
     </>

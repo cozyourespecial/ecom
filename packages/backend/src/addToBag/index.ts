@@ -91,8 +91,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             },
             body: JSON.stringify({
                 message: 'Product added to bag successfully',
-                bagId: bagId,
-                product: product
+                bag: data
             })
         };
     } catch (error) {

@@ -7,7 +7,7 @@ import { useShoppingBag } from './ShoppingBagContext';
 const ProductDetailsPage: React.FC = () => {
     const { productId } = useParams<{ productId: string }>();
     const [personalMessage, setPersonalMessage] = useState('');
-    const { bagId, setBagId } = useShoppingBag();
+    const { bagId, setBagId, setItems } = useShoppingBag();
     const [loading, setLoading] = useState(false);
 
     const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -25,8 +25,8 @@ const ProductDetailsPage: React.FC = () => {
                 bagId: bagId // Include bagId in the request
             });
             console.log('Product added to bag:', response.data);
-            setBagId(response.data.bagId); // Store bagId in context
-            console.error('Set bagId:', response.data.bagId);
+            setBagId(response.data.bag.bagId); // Store bagId in context
+            setItems(response.data.bag.lines.map(line => line.product)); // Update items in context
         } catch (error) {
             console.error('Error adding product to bag:', error);
         } finally {
