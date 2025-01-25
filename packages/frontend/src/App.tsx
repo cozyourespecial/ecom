@@ -108,17 +108,17 @@ function App() {
             <Routes>
               <Route path="/" element={
                 <Row className="justify-content-center">
-                  <Col xs={12} md={8} lg={6}>
-                    <Card className="shadow-lg bg-dark text-white border-0">
-                      <Card.Header className="bg-dark border-bottom border-secondary">Welcome to CozYoureSpecial.com</Card.Header>
+                  <Col xs={12} md={10} lg={8} style={{ width: '85%' }}>
+                    <Card className="shadow-lg text-white border-0" style={{ backdropFilter: 'blur(10px)', backgroundColor: 'rgba(255, 255, 255, 0.1)' }}>
+                      <Card.Header className="bg-transparent border-bottom border-secondary" style={{ backgroundColor: 'rgba(255, 255, 255, 0.1)', fontSize: '4rem' }}>Welcome to CozYoureSpecial.com</Card.Header>
                       <Card.Body>
-                        <Card.Title className="mb-4">Make Your Gift Truly Special</Card.Title>
+                        <Card.Title className="mb-4" style={{ color: 'white', fontSize: '4rem' }}>Make Your Gift Truly Special</Card.Title>
                         <Card.Text>
                           Create unique, personalised gifts that show how much you care. 
                           Because you're special, every gift should be too!
                         </Card.Text>
                         <Button 
-                          variant="outline-light" 
+                          variant="primary" 
                           onClick={() => setCount((count) => count + 1)}
                           className="px-4"
                         >
