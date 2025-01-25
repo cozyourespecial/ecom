@@ -67,7 +67,7 @@ const BagPage: React.FC = () => {
                     <div className="bag-items">
                         {bagLines.map(line => (
                             <div key={line.lineId} className="bag-item" style={{ display: 'flex', marginBottom: '10px' }}>
-                                <img src={getProductImage(line.product.id)} alt={line.product.name} style={{ width: '50px', height: '50px', objectFit: 'cover', marginRight: '10px' }} />
+                                <img src={getProductImage(line.product.id)} alt={line.product.name} style={{ width: '150px', height: '150px', objectFit: 'cover', marginRight: '10px' }} />
                                 <div>
                                     <h2>{line.product.name}</h2>
                                     <p>Price: ${line.product.price.toFixed(2)}</p>
