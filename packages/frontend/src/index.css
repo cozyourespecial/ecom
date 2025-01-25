@@ -1,3 +1,6 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=YAFyMZe6ock&display=swap');
+
 body {
   margin: 0;
   padding: 0;
@@ -6,7 +9,7 @@ body {
   background-size: cover;
   background-position: center;
   overflow-x: hidden;
-  font-family: 'YAFyMZe6ock', sans-serif;
+  font-family: 'Caveat', cursive;
   color: #000;
 }
 
@@ -143,4 +146,21 @@ body {
   font-size: 1.2em;
   text-align: center;
   pointer-events: none;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Caveat', cursive;
+}
+
+p, span {
+  font-family: 'Caveat', cursive;
+}
+
+a {
+  text-decoration: none;
+  font-family: 'Caveat', cursive;
+}
+
+.product-page .product a {
+  text-decoration: none;
 }
