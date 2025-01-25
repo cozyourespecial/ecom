@@ -90,21 +90,20 @@ export class TestProjectStack extends cdk.Stack {
       },
     });
 
-    // Create an API Gateway to expose the Lambda function
-    const checkoutApi = new apigateway.RestApi(this, 'CheckoutAPI', {
-      restApiName: 'Checkout Service',
-      description: 'This service serves checkout sessions.',
-    });
-
     const checkoutIntegration = new apigateway.LambdaIntegration(createCheckoutSessionLambda);
 
-    checkoutApi.root.addResource('create-checkout-session').addMethod('POST', checkoutIntegration);
+    const checkoutResource = api.root.addResource('create-checkout-session');
+    checkoutResource.addMethod('POST', checkoutIntegration);
 
     // example resource
     // const queue = new sqs.Queue(this, 'TestProjectQueue', {
     //   visibilityTimeout: cdk.Duration.seconds(300)
     // });
 
+    checkoutResource.addCorsPreflight({
+      allowOrigins: ['http://localhost:5173', 'http://127.0.0.1:5173'],
+      allowMethods: ['OPTIONS', 'POST'], // Allow OPTIONS and POST methods
+    });
     
   }
 }
