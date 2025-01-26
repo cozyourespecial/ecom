@@ -5,7 +5,7 @@ import { loadStripe } from '@stripe/stripe-js';
 import { Elements } from '@stripe/react-stripe-js';
 import config from './config.json';
 
-const stripePromise = loadStripe('your-publishable-key-here');
+const stripePromise = loadStripe('pk_test_51QlSOBICBszEz53NhsdTLkEJevL7gEEp5yunMyMtmXt5Oya0GOpqyNesj7Kw8q2tyCygX3Rhi9EnjEK47bNbg4Te00xpa5TjvH');
 
 const CheckoutPage: React.FC = () => {
     const { items } = useShoppingBag();
