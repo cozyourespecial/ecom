@@ -22,7 +22,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
       apiVersion: '2024-12-18.acacia',
     });
 
-    const { items } = JSON.parse(event.body || '{}');
+    const { items, successUrl, cancelUrl } = JSON.parse(event.body || '{}');
 
     const lineItems = items.map((item: any) => ({
       price_data: {
@@ -39,8 +39,8 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
       payment_method_types: ['card'],
       line_items: lineItems,
       mode: 'payment',
-      success_url: 'http://localhost:3000/success', // Update with your success URL
-      cancel_url: 'http://localhost:3000/cancel', // Update with your cancel URL
+      success_url: successUrl || 'http://localhost:3000/success',
+      cancel_url: cancelUrl || 'http://localhost:3000/cancel',
     });
 
     return {

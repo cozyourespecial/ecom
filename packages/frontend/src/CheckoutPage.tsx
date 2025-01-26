@@ -14,6 +14,10 @@ const CheckoutPage: React.FC = () => {
         return items.reduce((total, item) => total + item.price * item.quantity, 0).toFixed(2);
     };
 
+    const { protocol, host } = window.location;
+    const successUrl = `${protocol}//${host}/#/success`;
+    const cancelUrl = `${protocol}//${host}/#/checkout`;
+
     const handleCheckout = async () => {
         try {
             const response = await fetch(`${config.apiGatewayUrl}/create-checkout-session`, {
@@ -21,7 +25,11 @@ const CheckoutPage: React.FC = () => {
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify({ items }),
+                body: JSON.stringify({
+                    items,
+                    successUrl,
+                    cancelUrl,
+                }),
             });
             const session = await response.json();
             const stripe = await stripePromise;
