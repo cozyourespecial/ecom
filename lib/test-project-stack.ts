@@ -1,6 +1,7 @@
 import * as cdk from 'aws-cdk-lib';
 import * as lambdanodejs from 'aws-cdk-lib/aws-lambda-nodejs';
 import * as apigateway from 'aws-cdk-lib/aws-apigateway';
+import * as iam from 'aws-cdk-lib/aws-iam';
 import { Construct } from 'constructs';
 import { Table, AttributeType } from 'aws-cdk-lib/aws-dynamodb';
 
@@ -89,6 +90,12 @@ export class TestProjectStack extends cdk.Stack {
         STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY || '', // Ensure you set this environment variable
       },
     });
+
+    // Grant permission to the checkout Lambda function to access SSM Parameter Store
+    createCheckoutSessionLambda.addToRolePolicy(new iam.PolicyStatement({
+      actions: ['ssm:GetParameter'],
+      resources: ['arn:aws:ssm:*:*:parameter/cozyourspecial/stripe/secretKey'],
+    }));
 
     const checkoutIntegration = new apigateway.LambdaIntegration(createCheckoutSessionLambda);
 

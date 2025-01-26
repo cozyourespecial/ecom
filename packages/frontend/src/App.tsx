@@ -108,9 +108,9 @@ function App() {
             <Routes>
               <Route path="/" element={
                 <Row className="justify-content-center">
-                  <Col xs={12} md={10} lg={8} style={{ width: '85%' }}>
+                  <Col xs={12} md={8} lg={6}>
                     <Card className="shadow-lg text-white border-0" style={{ backdropFilter: 'blur(10px)', backgroundColor: 'rgba(255, 255, 255, 0.1)' }}>
-                      <Card.Header className="bg-transparent border-bottom border-secondary" style={{ backgroundColor: 'rgba(255, 255, 255, 0.1)', fontSize: '4rem' }}>Welcome to CozYoureSpecial.com</Card.Header>
+                      <Card.Header className="bg-transparent border-bottom border-secondary" style={{ backgroundColor: 'rgba(255, 255, 255, 0.1)' }}>Welcome to CozYoureSpecial.com</Card.Header>
                       <Card.Body>
                         <Card.Title className="mb-4" style={{ color: 'white', fontSize: '4rem' }}>Make Your Gift Truly Special</Card.Title>
                         <Card.Text>

@@ -1,12 +1,27 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import Stripe from 'stripe';
+import { SSMClient, GetParameterCommand } from '@aws-sdk/client-ssm';
 
-const stripe = new Stripe('your-secret-key-here', {
-  apiVersion: '2024-12-18.acacia',
-});
+const ssmClient = new SSMClient({});
+
+async function getStripeSecretKey(): Promise<string> {
+  const command = new GetParameterCommand({
+    Name: '/cozyourspecial/stripe/secretKey',
+    WithDecryption: true
+  });
+  const response = await ssmClient.send(command);
+  return response.Parameter?.Value || '';
+}
 
 export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
+
+    const stripeSecretKey = await getStripeSecretKey();
+
+    const stripe = new Stripe(stripeSecretKey, {
+      apiVersion: '2024-12-18.acacia',
+    });
+
     const { items } = JSON.parse(event.body || '{}');
 
     const lineItems = items.map((item: any) => ({
