@@ -12,10 +12,10 @@ const SuccessPage: React.FC = () => {
     }, [setItems, setBagId]);
 
     return (
-        <Container className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>
+        <Container className="d-flex justify-content-center align-items-start" style={{ minHeight: '100vh', color: 'white' }}>
             <Row>
                 <Col>
-                    <h1 className="text-center">Thank You for Your Order!</h1>
+                    <h1 className="text-center mt-5">Thank You for Your Order!</h1>
                     <p className="text-center">Your order has been successfully placed. We appreciate your business!</p>
                 </Col>
             </Row>
