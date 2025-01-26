@@ -41,6 +41,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
       mode: 'payment',
       success_url: successUrl || 'http://localhost:3000/success',
       cancel_url: cancelUrl || 'http://localhost:3000/cancel',
+      
     });
 
     return {

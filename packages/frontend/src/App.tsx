@@ -7,6 +7,7 @@ import ProductPage from './ProductPage'
 import ProductDetailsPage from './ProductDetailsPage';
 import BagPage from './BagPage';
 import CheckoutPage from './CheckoutPage';
+import SuccessPage from './SuccessPage';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useShoppingBag } from './ShoppingBagContext';
 
@@ -147,6 +148,7 @@ function App() {
               <Route path="/products/:productId" element={<ProductDetailsPage />} />
               <Route path="/bag" element={<BagPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/success" element={<SuccessPage />} />
             </Routes>
           </Router>
         </Container>
