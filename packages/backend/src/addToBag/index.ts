@@ -5,8 +5,8 @@ import { DynamoDBDocumentClient, PutCommand, GetCommand } from '@aws-sdk/lib-dyn
 
 interface Bag {
     bagId: string;
-    lines: ProductLines[];
-    version: number;
+    productLines: ProductLines[];
+    bagVersion: number;
 }
 
 interface ProductLines {
@@ -44,8 +44,8 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
 
         let data: Bag = {
             bagId,
-            lines: [],
-            version: 0
+            productLines: [],
+            bagVersion: 0
         }
 
         if (!bagId) {
@@ -56,7 +56,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         const getBagParams = {
             TableName: 'bag',
             Key: { bagId: bagId },
-            ProjectionExpression: 'bagId, lines, version',
+            ProjectionExpression: 'bagId, productLines, bagVersion',
         };
 
         const result = await docClient.send(new GetCommand(getBagParams));
@@ -65,8 +65,8 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         if (!data) {
             data = {
                 bagId,
-                lines: [],
-                version: 0
+                productLines: [],
+                bagVersion: 0
             }
         }
 
@@ -74,23 +74,25 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         const product: Product = { id, name, price, quantity };
         console.log('Product added to bag:', product);
 
-        const existingLine = data.lines.find(line => line.product.id === id);
+        const existingLine = data.productLines.find(line => line.product.id === id);
         if (!existingLine) {
-            data.lines.push({ lineId: uuid.v4(), product });
+            data.productLines.push({ lineId: uuid.v4(), product });
         } else {
             existingLine.product.quantity += quantity;
         }
 
         // Increment version
-        const newVersion = data.version + 1;
+        const newVersion = data.bagVersion + 1;
 
         const params = {
             TableName: 'bag',
-            Item: { ...data, version: newVersion },
-            ConditionExpression: 'version = :currentVersion',
-            ExpressionAttributeValues: {
-                ':currentVersion': data.version
-            }
+            Item: { ...data, bagVersion: newVersion },
+            ...(data.bagVersion > 0 && {
+                ConditionExpression: 'bagVersion = :currentVersion',
+                ExpressionAttributeValues: {
+                    ':currentVersion': data.bagVersion
+                }
+            })
         };
 
         await docClient.send(new PutCommand(params));

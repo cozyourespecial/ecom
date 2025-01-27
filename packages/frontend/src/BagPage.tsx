@@ -15,7 +15,7 @@ interface Product {
 
 const BagPage: React.FC = () => {
     const { bagId } = useShoppingBag();
-    const [bagLines, setBagLines] = useState<any[]>([]);
+    const [productLines, setProductLines] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
 
@@ -30,7 +30,7 @@ const BagPage: React.FC = () => {
                 const response = await axios.get(`${config.apiGatewayUrl}/getBag`, {
                     params: { bagId }
                 });
-                setBagLines(response.data.bag.lines || []);
+                setProductLines(response.data.bag.productLines || []);
             } catch (error) {
                 console.error('Error fetching bag:', error);
             } finally {
@@ -41,7 +41,7 @@ const BagPage: React.FC = () => {
     }, [bagId]);
 
     const calculateTotal = () => {
-        return bagLines.reduce((total, line) => total + line.product.price * line.product.quantity, 0).toFixed(2);
+        return productLines.reduce((total, line) => total + line.product.price * line.product.quantity, 0).toFixed(2);
     };
 
     const getProductImage = (productId: string) => {
@@ -65,7 +65,7 @@ const BagPage: React.FC = () => {
             <Card className="mb-3">
                 <Card.Body>
                     <div className="bag-items">
-                        {bagLines.map(line => (
+                        {productLines.map(line => (
                             <div key={line.lineId} className="bag-item" style={{ display: 'flex', marginBottom: '10px' }}>
                                 <img src={getProductImage(line.product.id)} alt={line.product.name} style={{ width: '150px', height: '150px', objectFit: 'cover', marginRight: '10px' }} />
                                 <div>

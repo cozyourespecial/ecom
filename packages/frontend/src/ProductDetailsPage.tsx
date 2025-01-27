@@ -28,7 +28,7 @@ const ProductDetailsPage: React.FC = () => {
             });
             console.log('Product added to bag:', response.data);
             setBagId(response.data.bag.bagId); // Store bagId in context
-            setItems(response.data.bag.lines.map(line => line.product)); // Update items in context
+            setItems(response.data.bag.productLines.map(line => line.product)); // Update items in context
         } catch (error) {
             console.error('Error adding product to bag:', error);
         } finally {
