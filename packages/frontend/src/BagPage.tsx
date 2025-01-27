@@ -23,6 +23,16 @@ const BagPage: React.FC = () => {
         navigate('/checkout');
     };
 
+    const handleQuantityChange = (lineId: string, quantity: number) => {
+        const updatedProductLines = productLines.map(line => {
+            if (line.lineId === lineId) {
+                return { ...line, product: { ...line.product, quantity } };
+            }
+            return line;
+        });
+        setProductLines(updatedProductLines);
+    };
+
     useEffect(() => {
         const fetchBagItems = async () => {
             if (!bagId) return;
@@ -71,7 +81,17 @@ const BagPage: React.FC = () => {
                                 <div>
                                     <h2>{line.product.name}</h2>
                                     <p>Price: ${line.product.price.toFixed(2)}</p>
-                                    <p>Quantity: {line.product.quantity}</p>
+                                    <div style={{ display: 'flex', alignItems: 'center' }}>
+                                        <label htmlFor={`quantity-${line.lineId}`} style={{ marginRight: '10px' }}>Quantity:</label>
+                                        <input
+                                            type="number"
+                                            id={`quantity-${line.lineId}`}
+                                            value={line.product.quantity}
+                                            min="1"
+                                            style={{ width: '60px', marginRight: '10px' }}
+                                            onChange={(e) => handleQuantityChange(line.lineId, parseInt(e.target.value, 10))}
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         ))}
