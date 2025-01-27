@@ -6,6 +6,7 @@ import { DynamoDBDocumentClient, PutCommand, GetCommand } from '@aws-sdk/lib-dyn
 interface Bag {
     bagId: string;
     lines: ProductLines[];
+    version: number;
 }
 
 interface ProductLines {
@@ -43,7 +44,8 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
 
         let data: Bag = {
             bagId,
-            lines: []
+            lines: [],
+            version: 0
         }
 
         if (!bagId) {
@@ -54,14 +56,17 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         const getBagParams = {
             TableName: 'bag',
             Key: { bagId: bagId },
+            ProjectionExpression: 'bagId, lines, version',
         };
 
-        data = (await docClient.send(new GetCommand(getBagParams))).Item as Bag;
+        const result = await docClient.send(new GetCommand(getBagParams));
+        data = result.Item as Bag;
 
         if (!data) {
             data = {
                 bagId,
-                lines: []
+                lines: [],
+                version: 0
             }
         }
 
@@ -76,10 +81,18 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             existingLine.product.quantity += quantity;
         }
 
+        // Increment version
+        const newVersion = data.version + 1;
+
         const params = {
             TableName: 'bag',
-            Item: data,
+            Item: { ...data, version: newVersion },
+            ConditionExpression: 'version = :currentVersion',
+            ExpressionAttributeValues: {
+                ':currentVersion': data.version
+            }
         };
+
         await docClient.send(new PutCommand(params));
 
         return {
@@ -91,7 +104,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
             },
             body: JSON.stringify({
                 message: 'Product added to bag successfully',
-                bag: data
+                bag: { ...data, version: newVersion }
             })
         };
     } catch (error) {
