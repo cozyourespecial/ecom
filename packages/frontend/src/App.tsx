@@ -8,13 +8,16 @@ import ProductDetailsPage from './ProductDetailsPage';
 import BagPage from './BagPage';
 import CheckoutPage from './CheckoutPage';
 import SuccessPage from './SuccessPage';
+import LoginPage from './LoginPage';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useShoppingBag } from './ShoppingBagContext';
+import { LoggedInUserProvider, useLoggedInUser } from './LoggedInUserContext';
 
 function App() {
   const [count, setCount] = useState(0)
   const [search, setSearch] = useState('')
   const { items } = useShoppingBag();
+  const { username } = useLoggedInUser();
 
   const totalQuantity = items.reduce((total, item) => total + item.quantity, 0);
 
@@ -77,6 +80,11 @@ function App() {
                       {totalQuantity}
                     </Badge>
                   )}
+                </Nav.Link>
+              </Nav>
+              <Nav className="ms-auto">
+                <Nav.Link href={username === 'Guest' ? '#/login' : '#/user'} style={{ display: 'flex', alignItems: 'center' }}>
+                  <i className="fa-solid fa-user me-2"></i> {username}
                 </Nav.Link>
               </Nav>
             </Navbar.Collapse>
@@ -149,6 +157,7 @@ function App() {
               <Route path="/bag" element={<BagPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/success" element={<SuccessPage />} />
+              <Route path="/login" element={<LoginPage />} />
             </Routes>
           </Router>
         </Container>
