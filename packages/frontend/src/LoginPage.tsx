@@ -1,5 +1,18 @@
 import React, { useState } from 'react';
 import { Container, Row, Col, Card, Form, Button } from 'react-bootstrap';
+import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
+import { PublicClientApplication, InteractionRequiredAuthError } from '@azure/msal-browser';
+import config from './config.json';
+
+const msalConfig = {
+  auth: {
+    clientId: config.auth.microsoftClientId,
+    authority: 'https://login.microsoftonline.com/common',
+    redirectUri: window.location.origin,
+  }
+};
+
+const msalInstance = new PublicClientApplication(msalConfig);
 
 const LoginPage: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -9,6 +22,31 @@ const LoginPage: React.FC = () => {
     e.preventDefault();
     console.log('Logging in with:', { email, password });
     // Add authentication logic here
+  };
+
+  const handleGoogleSuccess = async (credentialResponse: any) => {
+    console.log('Google login success:', credentialResponse);
+    // Handle Google login success - send token to your backend
+  };
+
+  const handleGoogleError = () => {
+    console.error('Google login failed');
+  };
+
+  const handleMicrosoftLogin = async () => {
+    try {
+      const response = await msalInstance.loginPopup({
+        scopes: ['user.read'],
+      });
+      console.log('Microsoft login success:', response);
+      // Handle Microsoft login success - send token to your backend
+    } catch (error) {
+      if (error instanceof InteractionRequiredAuthError) {
+        console.error('Microsoft login interaction required');
+      } else {
+        console.error('Microsoft login failed:', error);
+      }
+    }
   };
 
   return (
@@ -29,9 +67,36 @@ const LoginPage: React.FC = () => {
                   <Form.Control type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
                 </Form.Group>
 
-                <Button variant="primary" type="submit">
+                <Button variant="primary" type="submit" className="w-100 mb-3">
                   Login
                 </Button>
+
+                <div className="text-center mb-3">
+                  <small className="text-muted">Or continue with</small>
+                </div>
+
+                <div className="d-grid gap-2">
+                  <GoogleOAuthProvider clientId={config.auth.googleClientId}>
+                    <GoogleLogin
+                      onSuccess={handleGoogleSuccess}
+                      onError={handleGoogleError}
+                      useOneTap
+                    />
+                  </GoogleOAuthProvider>
+
+                  <Button 
+                    variant="outline-secondary" 
+                    onClick={handleMicrosoftLogin}
+                    className="d-flex align-items-center justify-content-center gap-2"
+                  >
+                    <img 
+                      src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Microsoft_logo.svg/20px-Microsoft_logo.svg.png" 
+                      alt="Microsoft logo" 
+                      style={{ width: '20px', height: '20px' }}
+                    />
+                    Continue with Microsoft
+                  </Button>
+                </div>
               </Form>
             </Card.Body>
           </Card>
