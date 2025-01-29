@@ -1,14 +1,15 @@
 import React from 'react';
 import { Container, Row, Col, Card, Button, Form } from 'react-bootstrap';
 import { useShoppingBag } from './ShoppingBagContext';
+import { useConfig } from './ConfigContext';
 import { loadStripe } from '@stripe/stripe-js';
 import { Elements } from '@stripe/react-stripe-js';
-import config from './config.json';
 
 const stripePromise = loadStripe('pk_test_51QlSOBICBszEz53NhsdTLkEJevL7gEEp5yunMyMtmXt5Oya0GOpqyNesj7Kw8q2tyCygX3Rhi9EnjEK47bNbg4Te00xpa5TjvH');
 
 const CheckoutPage: React.FC = () => {
     const { items } = useShoppingBag();
+    const { config } = useConfig();
 
     const calculateTotal = () => {
         return items.reduce((total, item) => total + item.price * item.quantity, 0).toFixed(2);
@@ -19,6 +20,8 @@ const CheckoutPage: React.FC = () => {
     const cancelUrl = `${protocol}//${host}/#/checkout`;
 
     const handleCheckout = async () => {
+        if (!config) return;
+        
         try {
             const response = await fetch(`${config.apiGatewayUrl}/create-checkout-session`, {
                 method: 'POST',
@@ -38,6 +41,22 @@ const CheckoutPage: React.FC = () => {
             console.error('Error during checkout:', error);
         }
     };
+
+    if (!config) {
+        return (
+            <Container className="mt-5">
+                <Row className="justify-content-center">
+                    <Col xs={12} md={8} lg={6}>
+                        <Card className="shadow-lg">
+                            <Card.Body>
+                                <div className="text-center">Loading...</div>
+                            </Card.Body>
+                        </Card>
+                    </Col>
+                </Row>
+            </Container>
+        );
+    }
 
     return (
         <Elements stripe={stripePromise}>

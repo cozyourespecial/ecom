@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { useShoppingBag } from './ShoppingBagContext';
-import config from './config.json';
+import { useConfig } from './ConfigContext';
 import { Card, Button } from 'react-bootstrap';
 import { useNavigate } from 'react-router-dom';
 
@@ -15,6 +15,7 @@ interface Product {
 
 const BagPage: React.FC = () => {
     const { bagId } = useShoppingBag();
+    const { config } = useConfig();
     const [productLines, setProductLines] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
@@ -35,7 +36,7 @@ const BagPage: React.FC = () => {
 
     useEffect(() => {
         const fetchBagItems = async () => {
-            if (!bagId) return;
+            if (!bagId || !config) return;
             try {
                 const response = await axios.get(`${config.apiGatewayUrl}/getBag`, {
                     params: { bagId }
@@ -48,7 +49,7 @@ const BagPage: React.FC = () => {
             }
         };
         fetchBagItems();
-    }, [bagId]);
+    }, [bagId, config]);
 
     const calculateTotal = () => {
         return productLines.reduce((total, line) => total + line.product.price * line.product.quantity, 0).toFixed(2);
@@ -63,7 +64,7 @@ const BagPage: React.FC = () => {
         return imageMap[productId] || '/images/default.jpg';
     };
 
-    if (loading) {
+    if (!config || loading) {
         return <div>Loading...</div>;
     }
 

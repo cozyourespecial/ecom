@@ -2,21 +2,22 @@ import React, { useState } from 'react';
 import { Container, Row, Col, Card, Form, Button } from 'react-bootstrap';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import { PublicClientApplication, InteractionRequiredAuthError } from '@azure/msal-browser';
-import config from './config.json';
-
-const msalConfig = {
-  auth: {
-    clientId: config.auth.microsoftClientId,
-    authority: 'https://login.microsoftonline.com/common',
-    redirectUri: window.location.origin,
-  }
-};
-
-const msalInstance = new PublicClientApplication(msalConfig);
+import { useConfig } from './ConfigContext';
 
 const LoginPage: React.FC = () => {
+  const { config } = useConfig();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
+  const msalConfig = {
+    auth: {
+      clientId: config?.auth.microsoftClientId ?? '',
+      authority: 'https://login.microsoftonline.com/common',
+      redirectUri: window.location.origin,
+    }
+  };
+
+  const msalInstance = new PublicClientApplication(msalConfig);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,6 +49,10 @@ const LoginPage: React.FC = () => {
       }
     }
   };
+
+  if (!config) {
+    return null; // The ConfigProvider will show loading or error state
+  }
 
   return (
     <Container className="d-flex justify-content-center align-items-center" style={{ minHeight: '100vh' }}>

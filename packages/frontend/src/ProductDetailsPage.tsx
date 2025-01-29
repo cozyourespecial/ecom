@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
-import config from './config.json';
+import { useConfig } from './ConfigContext';
 import { useShoppingBag } from './ShoppingBagContext';
 import { Card, Button } from 'react-bootstrap';
 
@@ -9,6 +9,7 @@ const ProductDetailsPage: React.FC = () => {
     const { productId } = useParams<{ productId: string }>();
     const [personalMessage, setPersonalMessage] = useState('');
     const { bagId, setBagId, setItems } = useShoppingBag();
+    const { config } = useConfig();
     const [loading, setLoading] = useState(false);
 
     const handleInputChange = (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -16,6 +17,8 @@ const ProductDetailsPage: React.FC = () => {
     };
 
     const handleAddToBag = async () => {
+        if (!config) return;
+        
         setLoading(true);
         try {
             const response = await axios.post(`${config.apiGatewayUrl}/addToBag`, {
@@ -47,6 +50,18 @@ const ProductDetailsPage: React.FC = () => {
     };
 
     const product = productData[productId];
+
+    if (!config) {
+        return (
+            <div className="product-details" style={{ margin: '20px' }}>
+                <Card className="shadow-lg">
+                    <Card.Body>
+                        <div className="text-center">Loading...</div>
+                    </Card.Body>
+                </Card>
+            </div>
+        );
+    }
 
     if (!product) {
         return <div>Product not found</div>;
