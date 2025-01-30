@@ -104,14 +104,5 @@ export class AuthConstruct extends Construct {
     logoutResource.addMethod('POST', new apigateway.LambdaIntegration(logoutFunction), {
       authorizationType: apigateway.AuthorizationType.NONE,
     });
-
-    // Add CORS
-    [loginResource, verifySessionResource, logoutResource, createGuestSessionResource].forEach(resource => {
-      resource.addCorsPreflight({
-        allowOrigins: ['http://localhost:5173', 'http://127.0.0.1:5173'],
-        allowMethods: ['OPTIONS', 'GET', 'POST'],
-        allowHeaders: ['Content-Type', 'Authorization'],
-      });
-    });
   }
 }

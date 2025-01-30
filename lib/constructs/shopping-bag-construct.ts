@@ -57,14 +57,5 @@ export class ShoppingBagConstruct extends Construct {
 
     const getBagResource = props.api.root.addResource('getBag');
     getBagResource.addMethod('GET', new apigateway.LambdaIntegration(getBagFunction));
-
-    // Add CORS
-    [addToBagResource, getBagResource].forEach(resource => {
-      resource.addCorsPreflight({
-        allowOrigins: ['http://localhost:5173', 'http://127.0.0.1:5173'],
-        allowMethods: ['OPTIONS', 'GET', 'POST'],
-        allowHeaders: ['Content-Type', 'Authorization'],
-      });
-    });
   }
 }

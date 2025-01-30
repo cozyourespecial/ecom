@@ -35,12 +35,5 @@ export class CheckoutConstruct extends Construct {
     createSessionResource.addMethod('POST', new apigateway.LambdaIntegration(createCheckoutSessionLambda), {
       authorizationType: apigateway.AuthorizationType.NONE,
     });
-
-    // Add CORS
-    createSessionResource.addCorsPreflight({
-      allowOrigins: ['http://localhost:5173', 'http://127.0.0.1:5173'],
-      allowMethods: ['OPTIONS', 'POST'],
-      allowHeaders: ['Content-Type', 'Authorization'],
-    });
   }
 }
