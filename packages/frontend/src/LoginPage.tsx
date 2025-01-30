@@ -1,13 +1,26 @@
-import React, { useState } from 'react';
-import { Container, Row, Col, Card, Form, Button } from 'react-bootstrap';
+import React, { useState, useEffect } from 'react';
+import { Container, Row, Col, Card, Form, Button, Alert } from 'react-bootstrap';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import { PublicClientApplication, InteractionRequiredAuthError } from '@azure/msal-browser';
 import { useConfig } from './ConfigContext';
+import { useSession } from './SessionContext';
+import { useNavigate } from 'react-router-dom';
 
 const LoginPage: React.FC = () => {
   const { config } = useConfig();
+  const { login, loginWithGoogle, loginWithMicrosoft, isAuthenticated, error: sessionError } = useSession();
+  const navigate = useNavigate();
+  
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate('/');
+    }
+  }, [isAuthenticated, navigate]);
 
   const msalConfig = {
     auth: {
@@ -19,33 +32,48 @@ const LoginPage: React.FC = () => {
 
   const msalInstance = new PublicClientApplication(msalConfig);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Logging in with:', { email, password });
-    // Add authentication logic here
+    setError(null);
+    setIsSubmitting(true);
+
+    try {
+      await login(email, password);
+      // Navigation will be handled by the useEffect above
+    } catch (err) {
+      setError('Invalid email or password');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleGoogleSuccess = async (credentialResponse: any) => {
-    console.log('Google login success:', credentialResponse);
-    // Handle Google login success - send token to your backend
+    setError(null);
+    try {
+      await loginWithGoogle(credentialResponse);
+      // Navigation will be handled by the useEffect above
+    } catch (err) {
+      setError('Google login failed. Please try again.');
+    }
   };
 
   const handleGoogleError = () => {
-    console.error('Google login failed');
+    setError('Google login failed. Please try again.');
   };
 
   const handleMicrosoftLogin = async () => {
+    setError(null);
     try {
       const response = await msalInstance.loginPopup({
         scopes: ['user.read'],
       });
-      console.log('Microsoft login success:', response);
-      // Handle Microsoft login success - send token to your backend
+      await loginWithMicrosoft(response);
+      // Navigation will be handled by the useEffect above
     } catch (error) {
       if (error instanceof InteractionRequiredAuthError) {
-        console.error('Microsoft login interaction required');
+        setError('Microsoft login interaction required');
       } else {
-        console.error('Microsoft login failed:', error);
+        setError('Microsoft login failed. Please try again.');
       }
     }
   };
@@ -61,19 +89,41 @@ const LoginPage: React.FC = () => {
           <Card className="shadow-lg p-3 mb-5 bg-white rounded" style={{ width: '100%' }}>
             <Card.Body>
               <Card.Title className="mb-4">Login</Card.Title>
+              {(error || sessionError) && (
+                <Alert variant="danger">
+                  {error || sessionError?.message}
+                </Alert>
+              )}
               <Form onSubmit={handleSubmit}>
                 <Form.Group className="mb-3" controlId="formBasicEmail">
                   <Form.Label>Email address</Form.Label>
-                  <Form.Control type="email" placeholder="Enter email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <Form.Control
+                    type="email"
+                    placeholder="Enter email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    disabled={isSubmitting}
+                  />
                 </Form.Group>
 
                 <Form.Group className="mb-3" controlId="formBasicPassword">
                   <Form.Label>Password</Form.Label>
-                  <Form.Control type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                  <Form.Control
+                    type="password"
+                    placeholder="Password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    disabled={isSubmitting}
+                  />
                 </Form.Group>
 
-                <Button variant="primary" type="submit" className="w-100 mb-3">
-                  Login
+                <Button
+                  variant="primary"
+                  type="submit"
+                  className="w-100 mb-3"
+                  disabled={isSubmitting}
+                >
+                  {isSubmitting ? 'Logging in...' : 'Login'}
                 </Button>
 
                 <div className="text-center mb-3">
@@ -93,6 +143,7 @@ const LoginPage: React.FC = () => {
                     variant="outline-secondary" 
                     onClick={handleMicrosoftLogin}
                     className="d-flex align-items-center justify-content-center gap-2"
+                    disabled={isSubmitting}
                   >
                     <img 
                       src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Microsoft_logo.svg/20px-Microsoft_logo.svg.png" 
