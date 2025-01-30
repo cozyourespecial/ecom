@@ -1,5 +1,5 @@
 {
-  "apiGatewayUrl": "https://rt07b2olh4.execute-api.eu-west-2.amazonaws.com/prod",
+  "apiGatewayUrl": "https://1y4jqmp1u0.execute-api.eu-west-2.amazonaws.com/prod",
   "auth": {
     "googleClientId": "your-google-client-id",
     "microsoftClientId": "your-microsoft-client-id"

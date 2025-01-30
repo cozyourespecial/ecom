@@ -7,7 +7,7 @@ const ddbDocClient = DynamoDBDocumentClient.from(ddbClient);
 
 export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResult> => {
   try {
-    const sessionId = event.headers['authorization']?.replace('Bearer ', '');
+    const sessionId = event.headers['Authorization']?.replace('Bearer ', '');
 
     if (!sessionId) {
       return {

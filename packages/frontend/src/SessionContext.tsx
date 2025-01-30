@@ -29,6 +29,34 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
+  const createGuestSession = async () => {
+    if (!config) throw new Error('Configuration not loaded');
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetch(`${config.apiGatewayUrl}/auth/guest`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to create guest session');
+      }
+
+      const { sessionId, user, expiresAt } = await response.json();
+      localStorage.setItem('sessionToken', sessionId);
+      setUser(user);
+    } catch (err) {
+      setError(err instanceof Error ? err : new Error('Failed to create guest session'));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   // Check for existing session on mount
   useEffect(() => {
     const checkSession = async () => {
@@ -37,11 +65,11 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
       try {
         const token = localStorage.getItem('sessionToken');
         if (!token) {
-          setIsLoading(false);
+          await createGuestSession();
           return;
         }
 
-        const response = await fetch(`${config.apiGatewayUrl}/verify-session`, {
+        const response = await fetch(`${config.apiGatewayUrl}/auth/verify-session`, {
           headers: {
             'Authorization': `Bearer ${token}`
           }
@@ -52,10 +80,12 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
           setUser(userData);
         } else {
           localStorage.removeItem('sessionToken');
+          await createGuestSession();
         }
       } catch (err) {
         setError(err instanceof Error ? err : new Error('Failed to verify session'));
         localStorage.removeItem('sessionToken');
+        await createGuestSession();
       } finally {
         setIsLoading(false);
       }
@@ -71,7 +101,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setError(null);
 
     try {
-      const response = await fetch(`${config.apiGatewayUrl}/login`, {
+      const response = await fetch(`${config.apiGatewayUrl}/auth/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -101,7 +131,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setError(null);
 
     try {
-      const response = await fetch(`${config.apiGatewayUrl}/login/google`, {
+      const response = await fetch(`${config.apiGatewayUrl}/auth/login/google`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
