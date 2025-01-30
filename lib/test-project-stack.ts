@@ -11,7 +11,27 @@ export class TestProjectStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props);
 
-    // The code that defines your stack goes here
+    // Create a DynamoDB table for sessions
+    const sessionsTable = new Table(this, 'SessionsTable', {
+      tableName: 'sessions',
+      partitionKey: {
+        name: 'sessionId',
+        type: AttributeType.STRING
+      },
+      timeToLiveAttribute: 'expiresAt',
+      billingMode: cdk.aws_dynamodb.BillingMode.PAY_PER_REQUEST,
+    });
+
+    // Add GSI for userId to enable querying sessions by user
+    sessionsTable.addGlobalSecondaryIndex({
+      indexName: 'userIdIndex',
+      partitionKey: {
+        name: 'userId',
+        type: AttributeType.STRING
+      },
+      projectionType: cdk.aws_dynamodb.ProjectionType.ALL
+    });
+
     // Create a DynamoDB table for the bag
     const bagTable = new Table(this, 'BagTable', {
       tableName: 'bag',
@@ -42,6 +62,53 @@ export class TestProjectStack extends cdk.Stack {
     bagTable.grantReadWriteData(addToBagFunction);
     bagTable.grantReadWriteData(getBagFunction);
 
+    // Define session management Lambda functions
+    const loginFunction = new lambdanodejs.NodejsFunction(this, 'LoginFunction', {
+      entry: 'packages/backend/src/auth/login.ts',
+      bundling: {
+        externalModules: ['aws-sdk'],
+      },
+      environment: {
+        SESSIONS_TABLE: sessionsTable.tableName,
+      },
+    });
+
+    const verifySessionFunction = new lambdanodejs.NodejsFunction(this, 'VerifySessionFunction', {
+      entry: 'packages/backend/src/auth/verifySession.ts',
+      bundling: {
+        externalModules: ['aws-sdk'],
+      },
+      environment: {
+        SESSIONS_TABLE: sessionsTable.tableName,
+      },
+    });
+
+    const logoutFunction = new lambdanodejs.NodejsFunction(this, 'LogoutFunction', {
+      entry: 'packages/backend/src/auth/logout.ts',
+      bundling: {
+        externalModules: ['aws-sdk'],
+      },
+      environment: {
+        SESSIONS_TABLE: sessionsTable.tableName,
+      },
+    });
+
+    const createGuestSessionFunction = new lambdanodejs.NodejsFunction(this, 'CreateGuestSessionFunction', {
+      entry: 'packages/backend/src/auth/createGuestSession.ts',
+      bundling: {
+        externalModules: ['aws-sdk'],
+      },
+      environment: {
+        SESSIONS_TABLE: sessionsTable.tableName,
+      },
+    });
+
+    // Grant permissions to the session management Lambda functions
+    sessionsTable.grantReadWriteData(loginFunction);
+    sessionsTable.grantReadData(verifySessionFunction);
+    sessionsTable.grantReadWriteData(logoutFunction);
+    sessionsTable.grantReadWriteData(createGuestSessionFunction);
+
     // Create an API Gateway REST API
     const api = new apigateway.RestApi(this, 'AddToBagApi', {
       restApiName: 'AddToBag Service',
@@ -64,6 +131,29 @@ export class TestProjectStack extends cdk.Stack {
     const getBagResource = api.root.addResource('getBag');
     getBagResource.addMethod('GET', getBagIntegration);
 
+    // Create API Gateway endpoints for session management
+    const authResource = api.root.addResource('auth');
+    
+    const loginResource = authResource.addResource('login');
+    loginResource.addMethod('POST', new apigateway.LambdaIntegration(loginFunction), {
+      authorizationType: apigateway.AuthorizationType.NONE,
+    });
+
+    const createGuestSessionResource = authResource.addResource('guest');
+    createGuestSessionResource.addMethod('POST', new apigateway.LambdaIntegration(createGuestSessionFunction), {
+      authorizationType: apigateway.AuthorizationType.NONE,
+    });
+
+    const verifySessionResource = authResource.addResource('verify-session');
+    verifySessionResource.addMethod('GET', new apigateway.LambdaIntegration(verifySessionFunction), {
+      authorizationType: apigateway.AuthorizationType.NONE,
+    });
+
+    const logoutResource = authResource.addResource('logout');
+    logoutResource.addMethod('POST', new apigateway.LambdaIntegration(logoutFunction), {
+      authorizationType: apigateway.AuthorizationType.NONE,
+    });
+
     // Add CORS options
     addToBagResource.addCorsPreflight({
       allowOrigins: ['http://localhost:5173', 'http://127.0.0.1:5173'],
@@ -73,6 +163,15 @@ export class TestProjectStack extends cdk.Stack {
     getBagResource.addCorsPreflight({
       allowOrigins: ['http://localhost:5173', 'http://127.0.0.1:5173'],
       allowMethods: ['OPTIONS', 'GET'], // Allow OPTIONS and GET methods
+    });
+
+    // Add CORS for auth endpoints
+    [loginResource, verifySessionResource, logoutResource, createGuestSessionResource].forEach(resource => {
+      resource.addCorsPreflight({
+        allowOrigins: ['http://localhost:5173', 'http://127.0.0.1:5173'],
+        allowMethods: ['OPTIONS', 'GET', 'POST'],
+        allowHeaders: ['Content-Type', 'Authorization'],
+      });
     });
 
     // Output the API Gateway URL
