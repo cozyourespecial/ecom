@@ -7,6 +7,7 @@ interface User {
   name?: string;
   avatar?: string;
   authProvider?: 'email' | 'google' | 'microsoft';
+  isGuest: boolean;
 }
 
 interface SessionContextType {
@@ -29,6 +30,8 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
+  const isAuthenticated = user !== null && !user.isGuest;
+
   const createGuestSession = async () => {
     if (!config) throw new Error('Configuration not loaded');
 
@@ -47,9 +50,9 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
         throw new Error('Failed to create guest session');
       }
 
-      const { sessionId, user, expiresAt } = await response.json();
+      const { sessionId, user: guestUser, expiresAt } = await response.json();
       localStorage.setItem('sessionToken', sessionId);
-      setUser(user);
+      setUser({ ...guestUser, isGuest: true });
     } catch (err) {
       setError(err instanceof Error ? err : new Error('Failed to create guest session'));
     } finally {
@@ -245,7 +248,7 @@ export const SessionProvider: React.FC<{ children: React.ReactNode }> = ({ child
     <SessionContext.Provider
       value={{
         user,
-        isAuthenticated: !!user,
+        isAuthenticated,
         isLoading,
         error,
         login,
