@@ -15,6 +15,12 @@ const LoginPage: React.FC = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [registerEmail, setRegisterEmail] = useState('');
+  const [registerPassword, setRegisterPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [name, setName] = useState('');
+  const [registerError, setRegisterError] = useState<string | null>(null);
+  const [isRegistering, setIsRegistering] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -75,6 +81,46 @@ const LoginPage: React.FC = () => {
       } else {
         setError('Microsoft login failed. Please try again.');
       }
+    }
+  };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRegisterError(null);
+    
+    if (registerPassword !== confirmPassword) {
+      setRegisterError('Passwords do not match');
+      return;
+    }
+
+    setIsRegistering(true);
+
+    try {
+      const response = await fetch(`${config.apiUrl}/auth/register`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          email: registerEmail,
+          password: registerPassword,
+          name,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Registration failed');
+      }
+
+      // Log the user in automatically after successful registration
+      await login(registerEmail, registerPassword);
+      // Navigation will be handled by the useEffect above
+    } catch (err) {
+      setRegisterError(err instanceof Error ? err.message : 'Registration failed');
+    } finally {
+      setIsRegistering(false);
     }
   };
 
@@ -161,34 +207,69 @@ const LoginPage: React.FC = () => {
           <Card className="shadow-lg p-3 mb-5 bg-white rounded" style={{ width: '100%' }}>
             <Card.Body>
               <Card.Title className="mb-4">Register</Card.Title>
-              <Form>
-                <Form.Group className="mb-3" controlId="formBasicFirstName">
-                  <Form.Label>First Name</Form.Label>
-                  <Form.Control type="text" placeholder="Enter your first name" />
+              {registerError && (
+                <Alert variant="danger">
+                  {registerError}
+                </Alert>
+              )}
+              <Form onSubmit={handleRegister}>
+                <Form.Group className="mb-3" controlId="formBasicName">
+                  <Form.Label>Name</Form.Label>
+                  <Form.Control
+                    type="text"
+                    placeholder="Enter your name"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    disabled={isRegistering}
+                    required
+                  />
                 </Form.Group>
 
-                <Form.Group className="mb-3" controlId="formBasicLastName">
-                  <Form.Label>Last Name</Form.Label>
-                  <Form.Control type="text" placeholder="Enter your last name" />
-                </Form.Group>
-
-                <Form.Group className="mb-3" controlId="formBasicEmail">
+                <Form.Group className="mb-3" controlId="formBasicRegisterEmail">
                   <Form.Label>Email address</Form.Label>
-                  <Form.Control type="email" placeholder="Enter email" />
+                  <Form.Control
+                    type="email"
+                    placeholder="Enter email"
+                    value={registerEmail}
+                    onChange={(e) => setRegisterEmail(e.target.value)}
+                    disabled={isRegistering}
+                    required
+                  />
                 </Form.Group>
 
-                <Form.Group className="mb-3" controlId="formBasicPassword">
+                <Form.Group className="mb-3" controlId="formBasicRegisterPassword">
                   <Form.Label>Password</Form.Label>
-                  <Form.Control type="password" placeholder="Password" />
+                  <Form.Control
+                    type="password"
+                    placeholder="Password"
+                    value={registerPassword}
+                    onChange={(e) => setRegisterPassword(e.target.value)}
+                    disabled={isRegistering}
+                    required
+                    minLength={8}
+                  />
                 </Form.Group>
 
                 <Form.Group className="mb-3" controlId="formBasicConfirmPassword">
                   <Form.Label>Confirm Password</Form.Label>
-                  <Form.Control type="password" placeholder="Confirm Password" />
+                  <Form.Control
+                    type="password"
+                    placeholder="Confirm Password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    disabled={isRegistering}
+                    required
+                    minLength={8}
+                  />
                 </Form.Group>
 
-                <Button variant="success" type="submit">
-                  Register
+                <Button
+                  variant="success"
+                  type="submit"
+                  className="w-100"
+                  disabled={isRegistering}
+                >
+                  {isRegistering ? 'Registering...' : 'Register'}
                 </Button>
               </Form>
             </Card.Body>
