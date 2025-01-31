@@ -96,7 +96,7 @@ const LoginPage: React.FC = () => {
     setIsRegistering(true);
 
     try {
-      const response = await fetch(`${config.apiUrl}/auth/register`, {
+      const response = await fetch(`${config.apiGatewayUrl}/auth/register`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
