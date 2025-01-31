@@ -57,13 +57,7 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Credentials': true,
       },
-      body: JSON.stringify({
-        user: {
-          id: session.userId,
-          email: session.email
-        },
-        expiresAt: session.expiresAt
-      })
+      body: JSON.stringify(session)
     };
   } catch (error) {
     console.error('Error in verifySession handler:', error);
