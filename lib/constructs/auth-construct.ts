@@ -10,9 +10,30 @@ export interface AuthConstructProps {
 
 export class AuthConstruct extends Construct {
   public readonly sessionsTable: Table;
+  public readonly usersTable: Table;
 
   constructor(scope: Construct, id: string, props: AuthConstructProps) {
     super(scope, id);
+
+    // Create DynamoDB table for users
+    this.usersTable = new Table(this, 'UsersTable', {
+      tableName: 'users',
+      partitionKey: {
+        name: 'email',
+        type: AttributeType.STRING
+      },
+      billingMode: cdk.aws_dynamodb.BillingMode.PAY_PER_REQUEST,
+    });
+
+    // Add GSI for userId
+    this.usersTable.addGlobalSecondaryIndex({
+      indexName: 'userIdIndex',
+      partitionKey: {
+        name: 'userId',
+        type: AttributeType.STRING
+      },
+      projectionType: cdk.aws_dynamodb.ProjectionType.ALL
+    });
 
     // Create DynamoDB table for sessions
     this.sessionsTable = new Table(this, 'SessionsTable', {
@@ -25,7 +46,7 @@ export class AuthConstruct extends Construct {
       billingMode: cdk.aws_dynamodb.BillingMode.PAY_PER_REQUEST,
     });
 
-    // Add GSI for userId
+    // Add GSI for userId in sessions table
     this.sessionsTable.addGlobalSecondaryIndex({
       indexName: 'userIdIndex',
       partitionKey: {
@@ -36,12 +57,24 @@ export class AuthConstruct extends Construct {
     });
 
     // Create Lambda functions
+    const registerFunction = new lambdanodejs.NodejsFunction(this, 'RegisterFunction', {
+      entry: 'packages/backend/src/auth/register.ts',
+      bundling: {
+        externalModules: ['aws-sdk'],
+      },
+      environment: {
+        USERS_TABLE: this.usersTable.tableName,
+        SESSIONS_TABLE: this.sessionsTable.tableName,
+      },
+    });
+
     const loginFunction = new lambdanodejs.NodejsFunction(this, 'LoginFunction', {
       entry: 'packages/backend/src/auth/login.ts',
       bundling: {
         externalModules: ['aws-sdk'],
       },
       environment: {
+        USERS_TABLE: this.usersTable.tableName,
         SESSIONS_TABLE: this.sessionsTable.tableName,
       },
     });
@@ -77,6 +110,9 @@ export class AuthConstruct extends Construct {
     });
 
     // Grant permissions
+    this.usersTable.grantReadWriteData(registerFunction);
+    this.usersTable.grantReadData(loginFunction);
+    this.sessionsTable.grantReadWriteData(registerFunction);
     this.sessionsTable.grantReadWriteData(loginFunction);
     this.sessionsTable.grantReadData(verifySessionFunction);
     this.sessionsTable.grantReadWriteData(logoutFunction);
@@ -85,6 +121,11 @@ export class AuthConstruct extends Construct {
     // Create API endpoints
     const authResource = props.api.root.addResource('auth');
     
+    const registerResource = authResource.addResource('register');
+    registerResource.addMethod('POST', new apigateway.LambdaIntegration(registerFunction), {
+      authorizationType: apigateway.AuthorizationType.NONE,
+    });
+
     const loginResource = authResource.addResource('login');
     loginResource.addMethod('POST', new apigateway.LambdaIntegration(loginFunction), {
       authorizationType: apigateway.AuthorizationType.NONE,

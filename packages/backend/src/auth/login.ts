@@ -1,6 +1,6 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { DynamoDBClient } from '@aws-sdk/client-dynamodb';
-import { DynamoDBDocumentClient, PutCommand } from '@aws-sdk/lib-dynamodb';
+import { DynamoDBDocumentClient, PutCommand, GetCommand } from '@aws-sdk/lib-dynamodb';
 import { v4 as uuidv4 } from 'uuid';
 import * as bcrypt from 'bcryptjs';
 
@@ -24,15 +24,15 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
 
     const { email, password } = JSON.parse(event.body);
 
-    // TODO: Replace with actual user authentication
-    // For now, we'll use a mock authentication
-    const mockUser = {
-      id: '123',
-      email: 'test@example.com',
-      passwordHash: await bcrypt.hash('password123', 10)
-    };
+    // Get user from DynamoDB
+    const userResponse = await ddbDocClient.send(new GetCommand({
+      TableName: process.env.USERS_TABLE,
+      Key: { email }
+    }));
 
-    if (email !== mockUser.email || !(await bcrypt.compare(password, mockUser.passwordHash))) {
+    const user = userResponse.Item;
+
+    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
       return {
         statusCode: 401,
         headers: {
@@ -52,10 +52,12 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
       TableName: process.env.SESSIONS_TABLE,
       Item: {
         sessionId,
-        userId: mockUser.id,
-        email: mockUser.email,
+        userId: user.userId,
+        email: user.email,
+        name: user.name,
         createdAt: now,
         expiresAt,
+        isGuest: false
       }
     }));
 
@@ -68,8 +70,11 @@ export const handler = async (event: APIGatewayProxyEvent): Promise<APIGatewayPr
       body: JSON.stringify({
         sessionId,
         user: {
-          id: mockUser.id,
-          email: mockUser.email
+          id: user.userId,
+          email: user.email,
+          name: user.name,
+          isGuest: false,
+          isEmailVerified: user.isEmailVerified
         },
         expiresAt
       })
