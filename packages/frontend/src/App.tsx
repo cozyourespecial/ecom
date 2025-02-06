@@ -9,7 +9,7 @@ import BagPage from './BagPage';
 import CheckoutPage from './CheckoutPage';
 import SuccessPage from './SuccessPage';
 import LoginPage from './LoginPage';
-import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useShoppingBag } from './ShoppingBagContext';
 import { LoggedInUserProvider, useLoggedInUser } from './LoggedInUserContext';
 
