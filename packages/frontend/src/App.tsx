@@ -46,12 +46,12 @@ function App() {
       <div className="main-container">
         <Navbar expand="lg" className="navbar-transparent position-relative">
           <Container fluid>
-            <Navbar.Brand href="#home" className="me-4">CozYoureSpecial.com</Navbar.Brand>
+            <Navbar.Brand href="/home" className="me-4">CozYoureSpecial.com</Navbar.Brand>
             <Navbar.Toggle aria-controls="basic-navbar-nav" />
             <Navbar.Collapse id="basic-navbar-nav">
               <Nav className="me-auto">
-                <Nav.Link href="#home">Home</Nav.Link>
-                <Nav.Link href="#about">About</Nav.Link>
+                <Nav.Link href="/home">Home</Nav.Link>
+                <Nav.Link href="/about">About</Nav.Link>
               </Nav>
               <Form className="d-flex flex-grow-1" onSubmit={handleSearch}>
                 <div className="d-flex w-100">
@@ -73,7 +73,7 @@ function App() {
                 </div>
               </Form>
               <Nav className="ms-3">
-                <Nav.Link href="#/bag" style={{ position: 'relative' }}>
+                <Nav.Link href="/bag" style={{ position: 'relative' }}>
                   <i className="fa-solid fa-bag-shopping"></i>
                   {totalQuantity > 0 && (
                     <Badge bg="danger" pill style={{ position: 'absolute', top: 0, right: 0 }}>
@@ -83,7 +83,7 @@ function App() {
                 </Nav.Link>
               </Nav>
               <Nav className="ms-auto">
-                <Nav.Link href={username === 'Guest' ? '#/login' : '#/user'} style={{ display: 'flex', alignItems: 'center' }}>
+                <Nav.Link href={username === 'Guest' ? '/login' : '/user'} style={{ display: 'flex', alignItems: 'center' }}>
                   <i className="fa-solid fa-user me-2"></i> {username}
                 </Nav.Link>
               </Nav>
@@ -101,7 +101,7 @@ function App() {
                 {categories.map((category) => (
                   <Nav.Link 
                     key={category} 
-                    href={`#${category.toLowerCase().replace(/\s+&\s+|\s+/g, '-')}`}
+                    href={`${category.toLowerCase().replace(/\s+&\s+|\s+/g, '-')}`}
                     className="px-3"
                   >
                     {category}

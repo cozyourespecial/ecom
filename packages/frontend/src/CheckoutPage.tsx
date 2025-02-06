@@ -16,8 +16,8 @@ const CheckoutPage: React.FC = () => {
     };
 
     const { protocol, host } = window.location;
-    const successUrl = `${protocol}//${host}/#/success`;
-    const cancelUrl = `${protocol}//${host}/#/checkout`;
+    const successUrl = `${protocol}//${host}/success`;
+    const cancelUrl = `${protocol}//${host}/checkout`;
 
     const handleCheckout = async () => {
         if (!config) return;
