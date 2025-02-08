@@ -17,9 +17,10 @@ import BagPage from './BagPage';
 import CheckoutPage from './CheckoutPage';
 import SuccessPage from './SuccessPage';
 import LoginPage from './LoginPage';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, Link } from 'react-router-dom';
 import { useShoppingBag } from './ShoppingBagContext';
 import { LoggedInUserProvider, useLoggedInUser } from './LoggedInUserContext';
+import { LinkContainer } from 'react-router-bootstrap'
 
 const App: FC = (): ReactElement => {
   const [count, setCount] = useState(0)
@@ -54,12 +55,12 @@ const App: FC = (): ReactElement => {
       <div className="main-container">
         <Navbar expand="lg" className="navbar-transparent position-relative">
           <Container fluid>
-            <Navbar.Brand href="/home" className="me-4">CozYoureSpecial.com</Navbar.Brand>
+            <LinkContainer to="/home"><Navbar.Brand className="me-4">CozYoureSpecial.com</Navbar.Brand></LinkContainer>
             <Navbar.Toggle aria-controls="basic-navbar-nav" />
             <Navbar.Collapse id="basic-navbar-nav">
               <Nav className="me-auto">
-                <Nav.Link href="/home">Home</Nav.Link>
-                <Nav.Link href="/about">About</Nav.Link>
+                <LinkContainer to="/home"><Nav.Link>Home</Nav.Link></LinkContainer>
+                <LinkContainer to="/about"><Nav.Link>About</Nav.Link></LinkContainer>
               </Nav>
               <Form className="d-flex flex-grow-1" onSubmit={handleSearch}>
                 <div className="d-flex w-100">
@@ -81,19 +82,21 @@ const App: FC = (): ReactElement => {
                 </div>
               </Form>
               <Nav className="ms-3">
-                <Nav.Link href="/bag" style={{ position: 'relative' }}>
-                  <i className="fa-solid fa-bag-shopping"></i>
-                  {totalQuantity > 0 && (
-                    <Badge bg="danger" pill style={{ position: 'absolute', top: 0, right: 0 }}>
-                      {totalQuantity}
-                    </Badge>
-                  )}
-                </Nav.Link>
+                <LinkContainer to="/bag"><Nav.Link>
+                  <span style={{ display: 'inline-block', position: 'relative', padding: '0 6px' }}>
+                    <i className="fa-solid fa-bag-shopping"></i>
+                    {totalQuantity > 0 && (
+                      <Badge bg="danger" pill style={{ position: 'absolute', top: '-8px', right: '-5px', fontSize: '0.75em', minWidth: '16px' }}>
+                        {totalQuantity}
+                      </Badge>
+                    )}
+                  </span>
+                </Nav.Link></LinkContainer>
               </Nav>
               <Nav className="ms-auto">
-                <Nav.Link href={username === 'Guest' ? '/login' : '/user'} style={{ display: 'flex', alignItems: 'center' }}>
+                <LinkContainer to={username === 'Guest' ? '/login' : '/user'}><Nav.Link style={{ display: 'flex', alignItems: 'center' }}>
                   <i className="fa-solid fa-user me-2"></i> {username}
-                </Nav.Link>
+                </Nav.Link></LinkContainer>
               </Nav>
             </Navbar.Collapse>
           </Container>
@@ -107,13 +110,9 @@ const App: FC = (): ReactElement => {
             <Navbar.Collapse id="category-navbar">
               <Nav className="mx-auto">
                 {categories.map((category) => (
-                  <Nav.Link 
-                    key={category} 
-                    href={`${category.toLowerCase().replace(/\s+&\s+|\s+/g, '-')}`}
-                    className="px-3"
-                  >
+                  <LinkContainer key={category} to={`${category.toLowerCase().replace(/\s+&\s+|\s+/g, '-')}`}><Nav.Link className="px-3">
                     {category}
-                  </Nav.Link>
+                  </Nav.Link></LinkContainer>
                 ))}
               </Nav>
             </Navbar.Collapse>
