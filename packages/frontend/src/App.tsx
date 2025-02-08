@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type FC, type ReactElement } from 'react'
 import Container from 'react-bootstrap/Container';
 import Navbar from 'react-bootstrap/Navbar';
 import Nav from 'react-bootstrap/Nav';
@@ -21,7 +21,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { useShoppingBag } from './ShoppingBagContext';
 import { LoggedInUserProvider, useLoggedInUser } from './LoggedInUserContext';
 
-function App() {
+const App: FC = (): ReactElement => {
   const [count, setCount] = useState(0)
   const [search, setSearch] = useState('')
   const { items } = useShoppingBag();
@@ -50,7 +50,7 @@ function App() {
   }
 
   return (
-    <>
+    <Router>
       <div className="main-container">
         <Navbar expand="lg" className="navbar-transparent position-relative">
           <Container fluid>
@@ -121,7 +121,6 @@ function App() {
         </Navbar>
 
         <Container fluid className="content-container">
-          <Router>
             <Routes>
               <Route path="/" element={
                 <Row className="justify-content-center">
@@ -167,11 +166,10 @@ function App() {
               <Route path="/success" element={<SuccessPage />} />
               <Route path="/login" element={<LoginPage />} />
             </Routes>
-          </Router>
         </Container>
       </div>
-    </>
-  )
-}
+    </Router>
+  );
+};
 
-export default App
+export default App;
